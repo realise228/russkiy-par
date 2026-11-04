@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Отель — Русский Пар</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header__inner">
+    <a href="index.html" class="header__logo" aria-label="РП — на главную"><img src="./images/logo.svg" alt="РП"></a>
+    <nav class="header__nav">
+      <a href="baths.html" class="header__link">Бани</a>
+      <a href="hotel.html" class="header__link header__link--active">Отель</a>
+      <a href="afisha.html" class="header__link">Афиша</a>
+      <a href="territory.html" class="header__link">На территории</a>
+      <a href="#" class="header__link">Домики у воды</a>
+      <a href="contacts.html" class="header__link">Контакты</a>
+    </nav>
+    <button class="header__burger" type="button" aria-label="Открыть меню" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a href="tel:+79611504050" class="header__phone">+7 (961) 150-40-50</a>
+  </div>
+</header>
+
+<main class="hotel-page">
+  <section class="hotel-hero">
+    <div class="hotel-hero__overlay"></div>
+    <div class="hotel-hero__inner">
+      <div class="hotel-hero__content">
+        <h1 class="hotel-hero__title">Проживание<br>в «Русском паре»</h1>
+        <p class="hotel-hero__desc">Уютные номера для отдыха после банных процедур, мероприятий и путешествий</p>
+        <ul class="hotel-hero__features">
+          <li class="hotel-hero__feature"><div class="hotel-hero__icon"><img src="./images/часы24беж 1.svg" alt=""></div><span>Заселение в отель 24/7</span></li>
+          <li class="hotel-hero__feature"><div class="hotel-hero__icon"><img src="./images/вифибеж 1.svg" alt=""></div><span>Бесплатный Wi-Fi</span></li>
+          <li class="hotel-hero__feature"><div class="hotel-hero__icon"><img src="./images/парковкабеж 1.svg" alt=""></div><span>Бесплатная парковка</span></li>
+        </ul>
+      </div>
+      <div class="hotel-booking-form">
+        <div class="hotel-booking-form__fields">
+          <div class="hb-field">
+            <label class="hb-field__label">Заезд</label>
+            <input type="text" class="hb-field__input" placeholder="Укажите дату" readonly>
+          </div>
+          <div class="hb-field">
+            <label class="hb-field__label">Выезд</label>
+            <input type="text" class="hb-field__input" placeholder="Укажите дату" readonly>
+          </div>
+          <div class="hb-field">
+            <label class="hb-field__label">Гости</label>
+            <input type="text" class="hb-field__input" value="2 взрослых, без детей" readonly>
+          </div>
+        </div>
+        <button type="button" class="hotel-booking-form__btn">Найти номер</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="hotel-rooms">
+    <div class="hotel-rooms__inner">
+      <h2 class="hotel-rooms__section-title">Найдите свой вариант отдыха</h2>
+
+      <article class="room-card">
+        <div class="room-card__content">
+          <h3 class="room-card__title">Комфорт</h3>
+          <p class="room-card__subtitle">комфортный номер для комфортабельного проживания на пару или несколько ночей</p>
+          <p class="room-card__meta">23,3 м² | до 2 человек</p>
+          <ul class="room-card__list">
+            <li>гостиная комната</li><li>двуспальная кровать</li><li>шкаф</li><li>телевизор</li><li>кондиционер</li>
+            <li>душевая кабина</li><li>косметика</li><li>сейф</li><li>банные халаты</li><li>тапочки</li>
+          </ul>
+          <div class="room-card__footer">
+            <p class="room-card__price">от <strong>3 950 ₽</strong> / сутки</p>
+            <a href="#" class="room-card__btn">Забронировать</a>
+          </div>
+        </div>
+        <div class="room-card__image"><img src="./images/room-comfort.jpg" alt="Номер Комфорт"></div>
+      </article>
+
+      <article class="room-card">
+        <div class="room-card__content">
+          <h3 class="room-card__title">Комфорт<br>Плюс</h3>
+          <p class="room-card__subtitle">улучшенный номер с видом на речку или сад, балконом</p>
+          <p class="room-card__meta">31 м² | до 3 человек</p>
+          <ul class="room-card__list">
+            <li>гостиная комната</li><li>двуспальная кровать</li><li>шкаф</li><li>телевизор</li><li>кондиционер</li>
+            <li>душевая кабина</li><li>косметика</li><li>сейф</li><li>банные халаты</li><li>тапочки</li>
+          </ul>
+          <div class="room-card__footer">
+            <p class="room-card__price">от <strong>4 150 ₽</strong> / сутки</p>
+            <a href="#" class="room-card__btn">Забронировать</a>
+          </div>
+        </div>
+        <div class="room-card__image"><img src="./images/room-comfort-plus.jpg" alt="Номер Комфорт Плюс"></div>
+      </article>
+
+      <article class="room-card">
+        <div class="room-card__content">
+          <h3 class="room-card__title">Полулюкс</h3>
+          <p class="room-card__subtitle">просторный номер для комфортного отдыха с прекрасным видом</p>
+          <p class="room-card__meta">32,5 м² | до 3 человек</p>
+          <ul class="room-card__list">
+            <li>гостиная комната</li><li>двуспальная кровать</li><li>шкаф</li><li>телевизор</li><li>кондиционер</li>
+            <li>душевая кабина</li><li>косметика</li><li>сейф</li><li>банные халаты</li><li>тапочки</li>
+          </ul>
+          <div class="room-card__footer">
+            <p class="room-card__price">от <strong>4 650 ₽</strong> / сутки</p>
+            <a href="#" class="room-card__btn">Забронировать</a>
+          </div>
+        </div>
+        <div class="room-card__image"><img src="./images/room-polulyuks.jpg" alt="Номер Полулюкс"></div>
+      </article>
+
+      <article class="room-card">
+        <div class="room-card__content">
+          <h3 class="room-card__title">Делюкс</h3>
+          <p class="room-card__subtitle">многокомнатный президентский люкс с панорамным видом</p>
+          <p class="room-card__meta">40 м² | до 4 человек</p>
+          <ul class="room-card__list">
+            <li>гостиная комната</li><li>двуспальная кровать</li><li>шкаф</li><li>телевизор</li><li>кондиционер</li>
+            <li>душевая кабина</li><li>косметика</li><li>сейф</li><li>банные халаты</li><li>тапочки</li>
+          </ul>
+          <div class="room-card__footer">
+            <p class="room-card__price">от <strong>5 150 ₽</strong> / сутки</p>
+            <a href="#" class="room-card__btn">Забронировать</a>
+          </div>
+        </div>
+        <div class="room-card__image"><img src="./images/room-deluxe.jpg" alt="Номер Делюкс"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="hotel-extras">
+    <div class="hotel-extras__inner">
+      <div class="extras-block">
+        <h2 class="extras-title">Условия проживания</h2>
+        <div class="conditions-grid">
+          <div class="condition-box"><span class="condition-box__label">Заселение</span><span class="condition-box__value">14:00</span></div>
+          <div class="condition-box"><span class="condition-box__label">Расчётное время</span><span class="condition-box__value">12:00</span></div>
+          <div class="condition-box"><span class="condition-box__label">Круглосуточная стойка регистрации</span></div>
+        </div>
+      </div>
+
+      <div class="extras-block">
+        <h2 class="extras-title">Дополнительные услуги</h2>
+        <div class="extra-services-grid">
+          <div class="extra-service-box">
+            <h3 class="extra-service-box__title">Будильник</h3>
+            <p class="extra-service-box__desc">Не переживайте, что пропустите — мы поможем начать день вовремя</p>
+          </div>
+          <div class="extra-service-box">
+            <h3 class="extra-service-box__title">Завтрак</h3>
+            <p class="extra-service-box__desc">Начните день спокойно — с готового завтрака перед делами и прогулкой</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="extras-block">
+        <h2 class="extras-title">Романтический пакет</h2>
+        <div class="romantic-package">
+          <div class="romantic-package__image"><img src="./images/romantic-room.jpg" alt="Романтический номер"></div>
+          <div class="romantic-package__list">
+            <div class="romantic-item">
+              <div class="romantic-item__info">
+                <h4 class="romantic-item__title">Оформление</h4>
+                <p class="romantic-item__desc">Для номера или комнаты в бане. Лепестки роз, свечи, сервис</p>
+              </div>
+              <div class="romantic-item__price">3 000 ₽</div>
+            </div>
+            <div class="romantic-item">
+              <div class="romantic-item__info">
+                <h4 class="romantic-item__title">Фуршет</h4>
+                <p class="romantic-item__desc">Шампанское и закуски для романтичного ужина Martini, коробка Raffaello</p>
+              </div>
+              <div class="romantic-item__price">3 500 ₽</div>
+            </div>
+            <div class="romantic-item">
+              <div class="romantic-item__info">
+                <h4 class="romantic-item__title">Букет роз</h4>
+                <p class="romantic-item__desc">Цветы для особенного момента. Предварительный заказ — от 5 роз</p>
+              </div>
+              <div class="romantic-item__price">от 250 ₽ / шт</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="extras-block">
+        <h2 class="extras-title">Отдых не заканчивается номером</h2>
+        <div class="rest-cards">
+          <div class="rest-card">
+            <div class="rest-card__image"><img src="./images/rest-bath.jpg" alt="Попариться в бане"></div>
+            <div class="rest-card__content">
+              <h3 class="rest-card__title">Попариться в бане</h3>
+              <p class="rest-card__desc">Выберите в баню, которая подходит именно вам: с купелью, большим паром или для уютной компании</p>
+              <a href="baths.html" class="rest-card__link">Выбрать баню →</a>
+            </div>
+          </div>
+          <div class="rest-card">
+            <div class="rest-card__image"><img src="./images/rest-pool.jpg" alt="Искупайтесь в чане"></div>
+            <div class="rest-card__content">
+              <h3 class="rest-card__title">Искупайтесь в чане</h3>
+              <p class="rest-card__desc">Гидромассаж и тёплая вода помогут восстановить силы и снять напряжение в теле, не выезжая в город</p>
+              <a href="#" class="rest-card__link">Забронировать чан →</a>
+            </div>
+          </div>
+          <div class="rest-card">
+            <div class="rest-card__image"><img src="./images/rest-massage.jpg" alt="Насладитесь массажем"></div>
+            <div class="rest-card__content">
+              <h3 class="rest-card__title">Насладитесь массажем</h3>
+              <p class="rest-card__desc">Доверьте опытным рукам нашего мастера. Любой вид массажа подберут под ваше состояние и время, чтобы тело отдохнуло</p>
+              <a href="#" class="rest-card__link">SPA-программы →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="extra-contacts" style="margin-top: 40px;">
+        <div class="extra-contacts__text">
+          <h3 class="extra-contacts__title">Ну а помощь с выбором?</h3>
+          <p class="extra-contacts__subtitle">Мы с радостью поможем!</p>
+        </div>
+        <div class="extra-contacts__info">
+          <a href="tel:+74872440844" class="extra-contacts__phone">+7(4872)44-08-44</a>
+          <p class="extra-contacts__address">г.Тула, ул. Ясногорская, 20</p>
+        </div>
+        <a href="contacts.html" class="extra-contacts__btn">Связаться с нами</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a href="index.html" class="footer__logo"><img src="./images/footer-logo.svg" alt="Русский Пар"></a>
+        <p class="footer__tagline">Загородный комплекс отдыха</p>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__col-title">Отдых</h4>
+        <ul class="footer__list">
+          <li><a href="baths.html" class="footer__link">Бани</a></li>
+          <li><a href="hotel.html" class="footer__link">Отель</a></li>
+          <li><a href="#" class="footer__link">Домики у воды</a></li>
+          <li><a href="#" class="footer__link">Беседки</a></li>
+          <li><a href="#" class="footer__link">Купол-гриль</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__col-title">Полезное</h4>
+        <ul class="footer__list">
+          <li><a href="#" class="footer__link">Банное меню</a></li>
+          <li><a href="#" class="footer__link">Услуги кухни</a></li>
+          <li><a href="#" class="footer__link">Романтическое оформление</a></li>
+          <li><a href="#" class="footer__link">Акции</a></li>
+          <li><a href="#" class="footer__link">Бронирование</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__col-title">Контакты</h4>
+        <ul class="footer__list">
+          <li><a href="tel:+79611504050" class="footer__link footer__phone">+7 (961) 150-40-50</a></li>
+          <li><a href="#" class="footer__link">Как добраться</a></li>
+          <li><a href="contacts.html" class="footer__link">Карта</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p class="footer__copyright">© Русский пар, 2026</p>
+      <div class="footer__legal">
+        <a href="#" class="footer__legal-link">Политика конфиденциальности</a>
+        <a href="#" class="footer__legal-link">Пользовательское соглашение</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.header__burger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const header = btn.closest('.header');
+      const nav = header.querySelector('.header__nav');
+      const open = nav.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open);
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Русский Пар — загородный комплекс отдыха в Туле</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header__inner">
+    <a href="index.html" class="header__logo" aria-label="РП — на главную">
+      <img src="./images/logo.svg" alt="РП">
+    </a>
+    <nav class="header__nav">
+      <a href="baths.html" class="header__link">Бани</a>
+      <a href="hotel.html" class="header__link">Отель</a>
+      <a href="afisha.html" class="header__link">Афиша</a>
+      <a href="territory.html" class="header__link">На территории</a>
+      <a href="#" class="header__link">Домики у воды</a>
+      <a href="contacts.html" class="header__link">Контакты</a>
+    </nav>
+    <button class="header__burger" type="button" aria-label="Открыть меню" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 7h16M4 12h16M4 17h16"/>
+      </svg>
+    </button>
+    <a href="tel:+79611504050" class="header__phone">+7 (961) 150-40-50</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero__overlay"></div>
+  <div class="hero__inner">
+    <div class="booking">
+      <h2 class="booking__title">Забронируйте отдых</h2>
+      <form class="booking__form">
+        <div class="booking__field">
+          <label class="booking__label">Что хотите забронировать?</label>
+          <div class="booking__control">
+            <select class="booking__select">
+              <option>Баню</option>
+              <option>Отель</option>
+              <option>Домики у воды</option>
+            </select>
+          </div>
+        </div>
+        <div class="booking__field">
+          <label class="booking__label">Дата</label>
+          <div class="booking__control">
+            <input type="text" class="booking__input" value="12 Сентября, Пт" readonly>
+            <span class="booking__icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                <path d="M3 10h18M8 3v4M16 3v4"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+        <div class="booking__field">
+          <label class="booking__label">Время</label>
+          <div class="booking__control">
+            <select class="booking__select">
+              <option>18:00</option>
+              <option>19:00</option>
+              <option>20:00</option>
+            </select>
+          </div>
+        </div>
+        <div class="booking__field">
+          <label class="booking__label">Количество гостей</label>
+          <div class="booking__counter">
+            <button type="button" class="booking__counter-btn">−</button>
+            <span class="booking__counter-value">6 человек</span>
+            <button type="button" class="booking__counter-btn">+</button>
+          </div>
+        </div>
+        <button type="submit" class="booking__submit">Проверить свободные места</button>
+      </form>
+    </div>
+    <div class="hero__content">
+      <h1 class="hero__title">Русский пар</h1>
+      <p class="hero__subtitle">Душевный отдых начинается здесь</p>
+    </div>
+  </div>
+</section>
+
+<section class="about">
+  <div class="about__decor about__decor--left"><img src="./images/leaf-decor.png" alt=""></div>
+  <div class="about__decor about__decor--right"><img src="./images/leaf-decor.png" alt=""></div>
+  <div class="about__inner">
+    <div class="about__slider">
+      <div class="about__counter">01 / 05</div>
+      <div class="about__arrows">
+        <button type="button" class="about__arrow about__arrow--prev" aria-label="Назад">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M20 12H4M10 6l-6 6 6 6"/>
+          </svg>
+        </button>
+        <button type="button" class="about__arrow about__arrow--next" aria-label="Вперёд">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M4 12h16M14 6l6 6-6 6"/>
+          </svg>
+        </button>
+      </div>
+      <div class="about__photos">
+        <div class="about__photo pos-0" style="background-image:url('./images/about-photo-1.jpg')"></div>
+        <div class="about__photo pos-1" style="background-image:url('./images/about-photo-2.jpg')"></div>
+        <div class="about__photo pos-2" style="background-image:url('./images/about-photo-3.jpg')"></div>
+        <div class="about__photo pos-3" style="background-image:url('./images/about-photo-4.jpg')"></div>
+        <div class="about__photo pos-4" style="background-image:url('./images/about-photo-5.jpg')"></div>
+      </div>
+    </div>
+    <div class="about__content">
+      <h2 class="about__title">Русский пар <br>— это больше, <br>чем отдых</h2>
+      <p class="about__lead">Место, куда хочется<br>возвращаться</p>
+      <p class="about__text">
+        «Русский пар» — пространство для отдыха, встреч и времени, которое
+        хочется провести вместе. Здесь мы создаём атмосферу, в которую
+        приятно возвращаться снова
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="services">
+  <div class="services__inner">
+    <h2 class="services__title">Всё для вашего отдыха</h2>
+    <div class="services__grid">
+      <article class="service-card">
+        <div class="service-card__image"><img src="./images/service-bath.jpg" alt="Бани"></div>
+        <div class="service-card__body">
+          <h3 class="service-card__title">Бани</h3>
+          <p class="service-card__subtitle">Настоящий пар на дровах</p>
+          <a href="baths.html" class="service-card__link">Подробнее <span class="service-card__arrow">→</span></a>
+        </div>
+      </article>
+      <article class="service-card">
+        <div class="service-card__image"><img src="./images/service-hotel.jpg" alt="Отель"></div>
+        <div class="service-card__body">
+          <h3 class="service-card__title">Отель</h3>
+          <p class="service-card__subtitle">Уютные номера</p>
+          <a href="hotel.html" class="service-card__link">Подробнее <span class="service-card__arrow">→</span></a>
+        </div>
+      </article>
+      <article class="service-card">
+        <div class="service-card__image"><img src="./images/service-afisha.jpg" alt="Афиша"></div>
+        <div class="service-card__body">
+          <h3 class="service-card__title">Афиша</h3>
+          <p class="service-card__subtitle">Концерты и мероприятия</p>
+          <a href="afisha.html" class="service-card__link">Подробнее <span class="service-card__arrow">→</span></a>
+        </div>
+      </article>
+      <article class="service-card">
+        <div class="service-card__image"><img src="./images/service-grill.jpg" alt="Купол-гриль"></div>
+        <div class="service-card__body">
+          <h3 class="service-card__title">Купол-гриль</h3>
+          <p class="service-card__subtitle">Для тёплых встреч</p>
+          <a href="territory.html" class="service-card__link">Подробнее <span class="service-card__arrow">→</span></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="coming">
+  <div class="coming__inner">
+    <div class="coming__content">
+      <h2 class="coming__title">Скоро открытие!</h2>
+      <p class="coming__text">
+        Дома отдыха для вашего<br>
+        идеального загородного отдыха
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="see-you">
+  <div class="see-you__inner">
+    <div class="see-you__content">
+      <h2 class="see-you__title">До новых встреч!</h2>
+      <p class="see-you__text">
+        Сейчас готовим для вас новые события.<br>
+        Следите за обновлениями, скоро увидимся!
+      </p>
+    </div>
+    <a href="afisha.html" class="see-you__btn">
+      Смотреть, как это было
+      <span class="see-you__btn-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M7 17L17 7M17 7H7M17 7V17"/>
+        </svg>
+      </span>
+    </a>
+  </div>
+</section>
+
+<section class="bath">
+  <div class="bath__image">
+    <img src="./images/bath-bg.jpg" alt="Настоящая русская баня">
+  </div>
+  <div class="bath__content-wrap">
+    <div class="bath__content">
+      <h2 class="bath__title">Настоящая русская баня</h2>
+      <span class="bath__divider"></span>
+      <p class="bath__text">
+        Жар на дровах, аромат веников и возможность окунуться в купель.
+        Выберите баню для отдыха своей компанией
+      </p>
+      <p class="bath__price">от <strong>4500 ₽</strong> / час</p>
+      <a href="baths.html" class="bath__btn">Выбрать баню <span class="bath__btn-arrow">→</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="stats-reviews">
+  <div class="stats-reviews__inner">
+    <div class="stats">
+      <div class="stats__item">
+        <div class="stats__icon"><img src="./images/Mask group (4).svg" alt=""></div>
+        <div class="stats__text-wrap">
+          <div class="stats__number">5<sup>+</sup></div>
+          <div class="stats__desc">лет встречаем<br>гостей</div>
+        </div>
+      </div>
+      <div class="stats__divider"></div>
+      <div class="stats__item">
+        <div class="stats__icon"><img src="./images/Star 1.svg" alt=""></div>
+        <div class="stats__text-wrap">
+          <div class="stats__number">5.0</div>
+          <div class="stats__desc">рейтинг гостей<br>на яндекс</div>
+        </div>
+      </div>
+      <div class="stats__divider"></div>
+      <div class="stats__item">
+        <div class="stats__icon"><img src="./images/Mask group (5).svg" alt=""></div>
+        <div class="stats__text-wrap">
+          <div class="stats__number">50<sup>+</sup></div>
+          <div class="stats__desc">мероприятий<br>в год</div>
+        </div>
+      </div>
+      <div class="stats__divider"></div>
+      <div class="stats__item">
+        <div class="stats__icon"><img src="./images/Mask group (6).svg" alt=""></div>
+        <div class="stats__text-wrap">
+          <div class="stats__number">1000<sup>+</sup></div>
+          <div class="stats__desc">довольных гостей<br>ежемесячно</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reviews">
+      <h2 class="reviews__title">Гости говорят о нас</h2>
+      <div class="reviews__grid">
+        <div class="review-card">
+          <div class="review-card__header">
+            <div class="review-card__stars">★★★★★</div>
+            <div class="review-card__name">Полина</div>
+          </div>
+          <p class="review-card__text">Замечательное место для отдыха компанией! Брали в аренду баню с подпором и чан. Отдохнули всей душой и телом!!</p>
+        </div>
+        <div class="review-card">
+          <div class="review-card__header">
+            <div class="review-card__stars">★★★★★</div>
+            <div class="review-card__name">Наталья</div>
+          </div>
+          <p class="review-card__text">Шикарное место для отдыха! Были проездом, останавливались всего на одну ночь. И очень жаль! По пятибалльной шкале твердая десятка!</p>
+        </div>
+        <div class="review-card">
+          <div class="review-card__header">
+            <div class="review-card__stars">★★★★★</div>
+            <div class="review-card__name">Олимпия</div>
+          </div>
+          <p class="review-card__text">Очень красивое место, спокойное, отзывчивый персонал, доброжелательные и очень внимательные. Номер уютный, чистый и красивый. Нас покорила баня, это чудо чудесное, великолепный интерьер, маленькая кухня где есть абсолютно все что нужно для шикарного отдыха, красивая посуда сразу обратила мое внимание</p>
+        </div>
+        <div class="reviews__image">
+          <img src="./images/reviews-photo.jpg" alt="Отдых в бане">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="faq__inner">
+    <h2 class="faq__title">Вопрос — ответ</h2>
+    <div class="faq__grid">
+      <details class="faq-item">
+        <summary class="faq-item__header">
+          <span class="faq-item__question">Можно ли привозить еду и напитки с собой?</span>
+          <span class="faq-item__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M12 4v16M12 20l-6-6M12 20l6-6"/>
+            </svg>
+          </span>
+        </summary>
+        <div class="faq-item__body">
+          <p>Да, вы можете привезти свои продукты и напитки. На территории есть всё необходимое для сервировки и приготовления.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-item__header">
+          <span class="faq-item__question">Как отметить важное событие на много человек?</span>
+          <span class="faq-item__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M12 4v16M12 20l-6-6M12 20l6-6"/>
+            </svg>
+          </span>
+        </summary>
+        <div class="faq-item__body">
+          <p>У нас есть банкетные залы и зоны для мероприятий. Свяжитесь с нами по телефону, и мы поможем организовать праздник под ключ.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-item__header">
+          <span class="faq-item__question">Можно ли с животными?</span>
+          <span class="faq-item__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M12 4v16M12 20l-6-6M12 20l6-6"/>
+            </svg>
+          </span>
+        </summary>
+        <div class="faq-item__body">
+          <p>Да, мы рады гостям с питомцами. У нас есть просторные прогулочные зоны, где ваши любимцы смогут погулять.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-item__header">
+          <span class="faq-item__question">У вас есть парковка?</span>
+          <span class="faq-item__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M12 4v16M12 20l-6-6M12 20l6-6"/>
+            </svg>
+          </span>
+        </summary>
+        <div class="faq-item__body">
+          <p>Да, на территории есть бесплатная охраняемая парковка для наших гостей.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-item__header">
+          <span class="faq-item__question">Сколько баня вмещает человек?</span>
+          <span class="faq-item__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M12 4v16M12 20l-6-6M12 20l6-6"/>
+            </svg>
+          </span>
+        </summary>
+        <div class="faq-item__body">
+          <p>Вместимость каждой бани зависит от её размера. Небольшие бани рассчитаны на 6-8 человек, большие — до 15 человек.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="contacts">
+  <div class="contacts__decor"><img src="./images/Mask group.png" alt=""></div>
+  <div class="contacts__inner">
+    <div class="contacts__left">
+      <h2 class="contacts__title">Мы очень близко</h2>
+      <p class="contacts__subtitle">≈ 20 минут от Тульского кремля</p>
+      <div class="contacts__info">
+        <p class="contacts__address">г. Тула. Ул. Ясногорская, д.20</p>
+        <p class="contacts__phone"><a href="tel:+74872440844">+7 (4872) 44-08-44</a></p>
+        <p class="contacts__hours">Круглосуточно</p>
+      </div>
+    </div>
+    <div class="contacts__right">
+      <div class="contacts__map"><img src="./images/map.jpg" alt="Карта — Русский пар"></div>
+      <a href="#" class="contacts__btn">Построить маршрут</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a href="index.html" class="footer__logo"><img src="./images/footer-logo.svg" alt="Русский Пар"></a>
+        <p class="footer__tagline">Загородный комплекс отдыха</p>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__col-title">Отдых</h4>
+        <ul class="footer__list">
+          <li><a href="baths.html" class="footer__link">Бани</a></li>
+          <li><a href="hotel.html" class="footer__link">Отель</a></li>
+          <li><a href="#" class="footer__link">Домики у воды</a></li>
+          <li><a href="#" class="footer__link">Беседки</a></li>
+          <li><a href="#" class="footer__link">Купол-гриль</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__col-title">Полезное</h4>
+        <ul class="footer__list">
+          <li><a href="#" class="footer__link">Банное меню</a></li>
+          <li><a href="#" class="footer__link">Услуги кухни</a></li>
+          <li><a href="#" class="footer__link">Романтическое оформление</a></li>
+          <li><a href="#" class="footer__link">Акции</a></li>
+          <li><a href="#" class="footer__link">Бронирование</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__col-title">Контакты</h4>
+        <ul class="footer__list">
+          <li><a href="tel:+79611504050" class="footer__link footer__phone">+7 (961) 150-40-50</a></li>
+          <li><a href="#" class="footer__link">Как добраться</a></li>
+          <li><a href="contacts.html" class="footer__link">Карта</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p class="footer__copyright">© Русский пар, 2026</p>
+      <div class="footer__legal">
+        <a href="#" class="footer__legal-link">Политика конфиденциальности</a>
+        <a href="#" class="footer__legal-link">Пользовательское соглашение</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.header__burger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const header = btn.closest('.header');
+      const nav = header.querySelector('.header__nav');
+      const open = nav.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open);
+    });
+  });
+
+  (function () {
+    const photos  = document.querySelectorAll('.about__photo');
+    const counter = document.querySelector('.about__counter');
+    const btnPrev = document.querySelector('.about__arrow--prev');
+    const btnNext = document.querySelector('.about__arrow--next');
+    const TOTAL   = photos.length;
+    let current   = 0;
+    function render() {
+      photos.forEach((photo, i) => {
+        const posIndex = (i - current + TOTAL) % TOTAL;
+        photo.classList.remove('pos-0','pos-1','pos-2','pos-3','pos-4');
+        photo.classList.add('pos-' + posIndex);
+      });
+      counter.textContent = String(current + 1).padStart(2,'0') + ' / ' + String(TOTAL).padStart(2,'0');
+    }
+    btnNext.addEventListener('click', () => { current = (current + 1) % TOTAL; render(); });
+    btnPrev.addEventListener('click', () => { current = (current - 1 + TOTAL) % TOTAL; render(); });
+    render();
+  })();
+</script>
+</body>
+</html>
