@@ -1,0 +1,87 @@
+---
+export const prerender = true;
+import Layout from '../../layouts/Layout.astro';
+import { SITE } from '../../const';
+---
+
+<Layout title="Бронирование">
+  <section class="bath-hero">
+    <div class="bath-hero__inner">
+      <div class="bath-hero__content">
+        <h1 class="bath-hero__title">Бронирование</h1>
+        <p class="bath-hero__desc">Оставьте заявку — перезвоним в течение 15 минут и подберём время.</p>
+        <form class="booking booking--light" id="bron-form">
+          <div class="booking__form">
+            <div class="booking__field">
+              <label class="booking__label" for="f-bath">Баня</label>
+              <div class="booking__control">
+                <select class="booking__select" id="f-bath" name="bath">
+                  <option>Таёжная</option>
+                  <option>Сибирская</option>
+                  <option>Кедровая</option>
+                </select>
+              </div>
+            </div>
+            <div class="booking__field">
+              <label class="booking__label" for="f-date">Дата</label>
+              <div class="booking__control"><input class="booking__input" id="f-date" name="date" type="date" /></div>
+            </div>
+            <div class="booking__field">
+              <label class="booking__label" for="f-time">Время</label>
+              <div class="booking__control"><input class="booking__input" id="f-time" name="time" type="time" /></div>
+            </div>
+            <div class="booking__field">
+              <label class="booking__label" for="f-guests">Гостей</label>
+              <div class="booking__control"><input class="booking__input" id="f-guests" name="guests" type="number" min="1" max="20" value="6" /></div>
+            </div>
+            <div class="booking__field">
+              <label class="booking__label" for="f-name">Имя</label>
+              <div class="booking__control"><input class="booking__input" id="f-name" name="name" type="text" placeholder="Как к вам обращаться" required /></div>
+            </div>
+            <div class="booking__field">
+              <label class="booking__label" for="f-phone">Телефон</label>
+              <div class="booking__control"><input class="booking__input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" required /></div>
+            </div>
+            <button class="booking__submit" type="submit">Отправить заявку</button>
+            <p class="booking__note" id="bron-note" role="status"></p>
+          </div>
+        </form>
+      </div>
+      <div class="bath-hero__image"><img src="/images/bath-kedr.jpg" alt="Бронирование" /></div>
+    </div>
+  </section>
+
+  <section class="cta-bar">
+    <div class="cta-bar__inner">
+      <div class="cta-bar__text">
+        <p class="cta-bar__title">Проще позвонить?</p>
+        <p class="cta-bar__subtitle">Мы на связи круглосуточно</p>
+      </div>
+      <div class="cta-bar__info">
+        <a class="cta-bar__phone" href={SITE.phoneHref}>{SITE.phone}</a>
+        <span class="cta-bar__address">{SITE.address}</span>
+      </div>
+      <a class="cta-bar__btn" href={SITE.phoneHref}>Позвонить</a>
+    </div>
+  </section>
+
+  <script>
+    const form = document.getElementById('bron-form') as HTMLFormElement | null;
+    const note = document.getElementById('bron-note');
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!note) return;
+      note.textContent = 'Отправляем…';
+      note.className = 'booking__note';
+      const res = await fetch('/api/booking', { method: 'POST', body: new FormData(form) });
+      if (res.ok) {
+        form.reset();
+        note.textContent = 'Заявка принята. Перезвоним в течение 15 минут.';
+        note.classList.add('is-ok');
+      } else {
+        note.textContent = 'Проверьте имя и телефон — и попробуйте снова.';
+        note.classList.add('is-error');
+      }
+    });
+  </script>
+</Layout>

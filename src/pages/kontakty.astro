@@ -1,0 +1,165 @@
+---
+import '../styles/style.css';
+export const prerender = false;
+import db from '../lib/db';
+const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get('kontakty') as any)?.html ?? null;
+---
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Контакты — Русский Пар</title>
+</head>
+<body>
+
+<header class="header">
+  <div class="header__inner">
+    <a href="/" class="header__logo" aria-label="РП — на главную"><img src="/images/logo.svg" alt="РП"></a>
+    <nav class="header__nav">
+      <a href="/bani" class="header__link">Бани</a>
+      <a href="/otel" class="header__link">Отель</a>
+      <a href="/afisha" class="header__link">Афиша</a>
+      <a href="/territoriya" class="header__link">На территории</a>
+      <a href="#" class="header__link">Домики у воды</a>
+      <a href="/kontakty" class="header__link header__link--active">Контакты</a>
+    </nav>
+    <button class="header__burger" type="button" aria-label="Открыть меню" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a href="tel:+79611504050" class="header__phone">+7 (961) 150-40-50</a>
+  </div>
+</header>
+
+{html ? <Fragment set:html={html} /> : (<main class="contacts-page">
+  <section class="contacts-hero">
+    <div class="contacts-hero__inner">
+      <h1 class="contacts-hero__title">Контакты</h1>
+      <div class="contacts-hero__bottom">
+        <p class="contacts-hero__subtitle">Приезжайте отдыхать</p>
+        <div class="contacts-hero__address">г. Тула, ул. Ясногорская, 20</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contacts-info">
+    <div class="contacts-info__inner">
+      <div class="contacts-info__left">
+        <div class="contact-row">
+          <a href="tel:+74872440844" class="contact-row__phone">+7 (4872) 44-08-44</a>
+          <span class="contact-row__label">общий телефон</span>
+        </div>
+        <div class="contact-row">
+          <a href="tel:+79611505080" class="contact-row__phone">+7 (961) 150-50-80</a>
+          <span class="contact-row__label">бани</span>
+        </div>
+        <div class="contact-row">
+          <a href="tel:+79611504050" class="contact-row__phone">+7 (961) 150-40-50</a>
+          <span class="contact-row__label">отель и территория</span>
+        </div>
+      </div>
+      <div class="contacts-info__right">
+        <div class="social-link">
+          <div class="social-link__icon"><img src="/images/Mask%20group%20(10).svg" alt=""></div>
+          <div class="social-link__text">
+            <span class="social-link__title">следите за</span>
+            <span class="social-link__name">«Русским паром»</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contacts-map">
+    <div class="contacts-map__inner">
+      <div class="contacts-map__left">
+        <h2 class="contacts-map__title">Мы очень близко</h2>
+        <p class="contacts-map__subtitle">≈ 20 минут от Тульского кремля</p>
+        <div class="contacts-map__info">
+          <p>г. Тула. Ул. Ясногорская, 20</p>
+          <p>Работаем круглосуточно</p>
+        </div>
+        <a href="#" class="contacts-map__btn">построить маршрут</a>
+      </div>
+      <div class="contacts-map__right">
+        <div class="contacts-map__image"><img src="/images/map.jpg" alt="Карта — Русский пар"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contacts-bottom">
+    <div class="contacts-bottom__inner">
+      <div class="extra-contacts">
+        <div class="extra-contacts__text">
+          <h3 class="extra-contacts__title">Ну а помощь с выбором?</h3>
+          <p class="extra-contacts__subtitle">Мы с радостью поможем!</p>
+        </div>
+        <div class="extra-contacts__info">
+          <a href="tel:+74872440844" class="extra-contacts__phone">+7(4872)44-08-44</a>
+          <p class="extra-contacts__address">г.Тула, ул. Ясногорская, 20</p>
+        </div>
+        <a href="/kontakty" class="extra-contacts__btn">Связаться с нами</a>
+      </div>
+    </div>
+  </section>
+</main>)}
+
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a href="/" class="footer__logo"><img src="/images/footer-logo.svg" alt="Русский Пар"></a>
+        <p class="footer__tagline">Загородный комплекс отдыха</p>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__col-title">Отдых</h4>
+        <ul class="footer__list">
+          <li><a href="/bani" class="footer__link">Бани</a></li>
+          <li><a href="/otel" class="footer__link">Отель</a></li>
+          <li><a href="#" class="footer__link">Домики у воды</a></li>
+          <li><a href="#" class="footer__link">Беседки</a></li>
+          <li><a href="#" class="footer__link">Купол-гриль</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__col-title">Полезное</h4>
+        <ul class="footer__list">
+          <li><a href="#" class="footer__link">Банное меню</a></li>
+          <li><a href="#" class="footer__link">Услуги кухни</a></li>
+          <li><a href="#" class="footer__link">Романтическое оформление</a></li>
+          <li><a href="#" class="footer__link">Акции</a></li>
+          <li><a href="#" class="footer__link">Бронирование</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__col-title">Контакты</h4>
+        <ul class="footer__list">
+          <li><a href="tel:+79611504050" class="footer__link footer__phone">+7 (961) 150-40-50</a></li>
+          <li><a href="#" class="footer__link">Как добраться</a></li>
+          <li><a href="/kontakty" class="footer__link">Карта</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p class="footer__copyright">© Русский пар, 2026</p>
+      <div class="footer__legal">
+        <a href="/politika" class="footer__legal-link">Политика конфиденциальности</a>
+        <a href="/oferta" class="footer__legal-link">Пользовательское соглашение</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script is:inline>
+  document.querySelectorAll('.header__burger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const header = btn.closest('.header');
+      const nav = header.querySelector('.header__nav');
+      const open = nav.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open);
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import db from '../../lib/db';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action'));
+  if (action === 'add') {
+    await db.prepare('INSERT INTO events (title, starts_at, venue, price, is_published) VALUES (?, ?, ?, ?, 1)').run(
+      String(form.get('title') ?? ''), String(form.get('starts_at') ?? ''), String(form.get('venue') ?? ''), String(form.get('price') ?? '')
+    );
+  }
+  if (action === 'toggle') await db.prepare('UPDATE events SET is_published = 1 - is_published WHERE id = ?').run(Number(form.get('id')));
+  if (action === 'delete') await db.prepare('DELETE FROM events WHERE id = ?').run(Number(form.get('id')));
+  return Astro.redirect('/admin/afisha?ok=1');
+}
+
+const events = await db.prepare('SELECT * FROM events ORDER BY starts_at').all() as any[];
+const ok = Astro.url.searchParams.get('ok');
+---
+
+<AdminLayout title="Афиша">
+  <fragment slot="actions">
+    <button class="a-btn a-btn--gold" data-open="add-event">Добавить событие</button>
+  </fragment>
+
+  {events.length === 0 ? (
+    <p class="a-empty">Событий нет. Добавьте первое.</p>
+  ) : (
+    <table class="a-table">
+      <tr><th>Событие</th><th>Дата</th><th>Место</th><th>Цена</th><th>Статус</th><th></th></tr>
+      {events.map((e) => (
+        <tr>
+          <td>{e.title}</td>
+          <td>{e.starts_at}</td>
+          <td>{e.venue ?? '—'}</td>
+          <td>{e.price ?? '—'}</td>
+          <td><span class={`a-pill ${e.is_published ? 'a-pill--confirmed' : ''}`}>{e.is_published ? 'опубликовано' : 'скрыто'}</span></td>
+          <td style="white-space:nowrap">
+            <form method="post" class="a-row-form">
+              <input type="hidden" name="action" value="toggle" /><input type="hidden" name="id" value={e.id} />
+              <button class="a-btn a-btn--ghost a-btn--sm" type="submit">{e.is_published ? 'Скрыть' : 'Показать'}</button>
+            </form>
+            <form method="post" class="a-row-form">
+              <input type="hidden" name="action" value="delete" /><input type="hidden" name="id" value={e.id} />
+              <button class="a-btn a-btn--danger a-btn--sm" type="submit">Удалить</button>
+            </form>
+          </td>
+        </tr>
+      ))}
+    </table>
+  )}
+
+  <div class="a-drawer" id="add-event">
+    <div class="a-drawer__veil" />
+    <div class="a-drawer__panel">
+      <div class="a-drawer__head">
+        <span class="a-drawer__title">Новое событие</span>
+        <button class="a-x" data-close="add-event">×</button>
+      </div>
+      <form method="post">
+        <input type="hidden" name="action" value="add" />
+        <div class="a-field"><label>Название</label><input name="title" required /></div>
+        <div class="a-field"><label>Дата</label><input name="starts_at" type="date" /></div>
+        <div class="a-field"><label>Место</label><input name="venue" /></div>
+        <div class="a-field"><label>Цена</label><input name="price" placeholder="от 2000 ₽" /></div>
+        <button class="a-btn a-btn--gold" type="submit">Добавить</button>
+      </form>
+    </div>
+  </div>
+
+  {ok && <div class="a-toast">Сохранено <b>✓</b></div>}
+</AdminLayout>

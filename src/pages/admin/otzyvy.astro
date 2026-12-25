@@ -1,0 +1,46 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import db from '../../lib/db';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action'));
+  if (action === 'toggle') await db.prepare('UPDATE reviews SET is_published = 1 - is_published WHERE id = ?').run(Number(form.get('id')));
+  if (action === 'delete') await db.prepare('DELETE FROM reviews WHERE id = ?').run(Number(form.get('id')));
+  return Astro.redirect('/admin/otzyvy?ok=1');
+}
+
+const reviews = await db.prepare('SELECT * FROM reviews ORDER BY id DESC').all() as any[];
+const ok = Astro.url.searchParams.get('ok');
+---
+
+<AdminLayout title="Отзывы">
+  {reviews.length === 0 ? (
+    <p class="a-empty">Отзывов пока нет.</p>
+  ) : (
+    <div class="a-cards">
+      {reviews.map((r) => (
+        <article class="a-card">
+          <div class="a-card__head">
+            <strong>{r.name}</strong>
+            <span class={`a-pill ${r.is_published ? 'a-pill--confirmed' : ''}`}>{r.is_published ? 'опубликован' : 'скрыт'}</span>
+          </div>
+          <p style="color:#B88A4A;letter-spacing:2px;margin-bottom:8px">{'★'.repeat(r.rating)}</p>
+          <p style="font-size:13px;line-height:1.55;margin-bottom:14px">{r.text}</p>
+          <div style="display:flex;gap:8px">
+            <form method="post" class="a-row-form">
+              <input type="hidden" name="action" value="toggle" /><input type="hidden" name="id" value={r.id} />
+              <button class="a-btn a-btn--sm" type="submit">{r.is_published ? 'Скрыть' : 'Опубликовать'}</button>
+            </form>
+            <form method="post" class="a-row-form">
+              <input type="hidden" name="action" value="delete" /><input type="hidden" name="id" value={r.id} />
+              <button class="a-btn a-btn--danger a-btn--sm" type="submit">Удалить</button>
+            </form>
+          </div>
+        </article>
+      ))}
+    </div>
+  )}
+  {ok && <div class="a-toast">Сохранено <b>✓</b></div>}
+</AdminLayout>

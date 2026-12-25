@@ -1,0 +1,161 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import db from '../../lib/db';
+import { EDITABLE_PAGES } from '../../lib/pages';
+
+const custom = await db.prepare('SELECT slug, title FROM custom_pages ORDER BY id DESC').all() as any[];
+const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c.title + ' (своя)', url: '/' + c.slug }))];
+---
+
+<AdminLayout title="Редактор">
+  <div class="ed">
+    <aside class="ed__list">
+      <p class="a-card__title" style="padding:6px 12px">Страницы</p>
+      {pages.map((p) => (
+        <span class="ed__item" data-slug={p.slug} data-url={p.url}>{p.title}</span>
+      ))}
+      <hr style="border:none;border-top:1px solid var(--a-line);margin:10px 4px" />
+      <div style="padding:4px 8px;display:grid;gap:6px">
+        <input id="np-title" placeholder="Название страницы" style="padding:8px;border:1px solid var(--a-line);border-radius:6px;font-size:12px" />
+        <input id="np-slug" placeholder="адрес: novaya-stranica" style="padding:8px;border:1px solid var(--a-line);border-radius:6px;font-size:12px" />
+        <button class="ed__btn" id="np-add" type="button">Создать страницу</button>
+      </div>
+    </aside>
+
+    <div class="ed__main">
+      <div class="ed__bar">
+        <button class="ed__btn" data-cmd="bold" title="Жирный"><b>Ж</b></button>
+        <button class="ed__btn" data-cmd="italic" title="Курсив"><i>К</i></button>
+        <button class="ed__btn" data-cmd="underline" title="Подчёркнутый"><u>Ч</u></button>
+        <div class="ed__sep"></div>
+        <button class="ed__btn" data-block="h1">H1</button>
+        <button class="ed__btn" data-block="h2">H2</button>
+        <button class="ed__btn" data-block="h3">H3</button>
+        <button class="ed__btn" data-block="p">Абзац</button>
+        <div class="ed__sep"></div>
+        <input class="ed__color" type="color" id="ed-color" value="#B88A4A" title="Цвет текста" />
+        <button class="ed__btn" data-color-reset title="Сбросить цвет">×цвет</button>
+        <div class="ed__sep"></div>
+        <button class="ed__btn" data-cmd="createLink" title="Ссылка">Ссылка</button>
+        <button class="ed__btn" data-img title="Картинка">Картинка</button>
+        <button class="ed__btn" data-clear title="Убрать формат">Очистить</button>
+        <div class="ed__sep"></div>
+        <button class="ed__btn" data-cmd="undo" title="Отменить">↶</button>
+        <button class="ed__reset" id="ed-reset" type="button">Сбросить страницу</button>
+        <button class="ed__save" id="ed-save" type="button">Сохранить</button>
+      </div>
+      <p class="ed__hint" id="ed-hint">Выберите страницу слева. Кликните по тексту и правьте. Изображения вставляются по адресу.</p>
+      <iframe class="ed__frame" id="ed-frame" title="Редактор страницы"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const frame = document.getElementById('ed-frame') as HTMLIFrameElement;
+    const hint = document.getElementById('ed-hint') as HTMLElement;
+    const colorInput = document.getElementById('ed-color') as HTMLInputElement;
+    let slug = '';
+
+    const doc = () => frame.contentDocument;
+
+    function loadPage(s: string, url: string) {
+      slug = s;
+      document.querySelectorAll('.ed__item').forEach((el) => el.classList.toggle('on', (el as HTMLElement).dataset.slug === s));
+      frame.src = url + '?edit=1';
+      hint!.textContent = 'Кликните по тексту и правьте. Выделите слово, чтобы задать цвет или ссылку.';
+    }
+
+    frame.addEventListener('load', () => {
+      const d = doc();
+      if (!d) return;
+      const main = d.querySelector('main');
+      if (!main) return;
+      main.setAttribute('contenteditable', 'true');
+      main.style.outline = 'none';
+      main.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest('a');
+        if (a && !d.getSelection()?.toString()) e.preventDefault();
+      });
+    });
+
+    function exec(cmd: string, value?: string) {
+      const d = doc();
+      if (!d) return;
+      d.execCommand(cmd, false, value);
+      frame.contentWindow?.focus();
+    }
+
+    document.querySelectorAll('[data-cmd]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cmd = (btn as HTMLElement).dataset.cmd!;
+        if (cmd === 'createLink') {
+          const url = prompt('Адрес ссылки:', 'https://');
+          if (url) exec('createLink', url);
+          return;
+        }
+        exec(cmd);
+      });
+    });
+
+    document.querySelectorAll('[data-block]').forEach((btn) => {
+      btn.addEventListener('click', () => exec('formatBlock', `<${(btn as HTMLElement).dataset.block}>`));
+    });
+
+    document.querySelectorAll('[data-color-reset]').forEach((btn) => {
+      btn.addEventListener('click', () => exec('foreColor', '#1F362D'));
+    });
+
+    colorInput.addEventListener('input', () => exec('foreColor', colorInput.value));
+
+    document.querySelectorAll('[data-clear]').forEach((btn) => {
+      btn.addEventListener('click', () => { exec('removeFormat'); exec('formatBlock', '<p>'); });
+    });
+
+    document.querySelectorAll('[data-img]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const url = prompt('Адрес картинки (например /images/bath-kedr.jpg):');
+        if (!url) return;
+        exec('insertHTML', `<img src="${url}" alt="" style="max-width:100%;border-radius:12px;margin:16px 0" />`);
+      });
+    });
+
+    document.getElementById('ed-save')?.addEventListener('click', async () => {
+      const main = doc()?.querySelector('main');
+      if (!main || !slug) return;
+      main.querySelectorAll('a').forEach((a) => a.removeAttribute('onclick'));
+      const html = main.outerHTML;
+      const res = await fetch('/api/admin/save-page', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, html })
+      });
+      hint!.textContent = res.ok ? 'Сохранено. Обновите страницу на сайте — изменения уже там.' : 'Ошибка сохранения';
+    });
+
+    document.getElementById('ed-reset')?.addEventListener('click', async () => {
+      if (!slug || !confirm('Вернуть исходную вёрстку страницы?')) return;
+      const res = await fetch('/api/admin/save-page', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, reset: true })
+      });
+      if (res.ok) { frame.src = frame.src; hint!.textContent = 'Страница сброшена к исходной.'; }
+    });
+
+    document.getElementById('np-add')?.addEventListener('click', async () => {
+      const title = (document.getElementById('np-title') as HTMLInputElement).value;
+      const s = (document.getElementById('np-slug') as HTMLInputElement).value;
+      const res = await fetch('/api/admin/new-page', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, slug: s })
+      });
+      if (res.ok) location.reload();
+      else hint!.textContent = await res.text();
+    });
+
+    document.querySelectorAll('.ed__item').forEach((el) => {
+      el.addEventListener('click', () => loadPage((el as HTMLElement).dataset.slug!, (el as HTMLElement).dataset.url!));
+    });
+  </script>
+</AdminLayout>

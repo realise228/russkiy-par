@@ -1,0 +1,12 @@
+---
+interface Props { text: string; author: string }
+const { text, author } = Astro.props;
+---
+
+<section class="quote">
+  <div class="quote__inner">
+    <span class="quote__mark">“</span>
+    <p class="quote__text">{text}</p>
+    <span class="quote__author">{author}</span>
+  </div>
+</section>

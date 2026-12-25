@@ -1,0 +1,93 @@
+/* ============================================================
+   РЕДАКЦИОННЫЙ СЛОЙ
+   ============================================================ */
+
+/* полоса прогресса */
+#progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--amber);z-index:9999;
+  transition:width .1s linear}
+
+/* рамка на первом экране */
+.hero::before{content:"";position:absolute;inset:18px;border:1px solid rgba(212,175,122,.28);
+  z-index:3;pointer-events:none}
+.baths-hero::after,.bath-hero::after,.contacts-hero::after{content:"";position:absolute;
+  inset:18px;border:1px solid rgba(212,175,122,.22);pointer-events:none;z-index:3}
+
+/* номера секций */
+.services__title::before,.bath__title::before,.faq__title::before,.contacts__title::before,
+.baths-hero__title::before,.extra__title::before,.terr-title::before,
+.hotel-rooms__section-title::before,.afisha-rest__title::before,.bath-inside__title::before,
+.contact-map__title::before{
+  display:block;font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--amber-2);margin-bottom:18px;
+  padding-left:34px;position:relative}
+.services__title::before,.bath__title::before,.faq__title::before,.contacts__title::before{
+  color:var(--amber-soft)}
+.services__title::before,.bath__title::before,.faq__title::before,.contacts__title::before,
+.baths-hero__title::before,.extra__title::before,.terr-title::before,
+.hotel-rooms__section-title::before,.afisha-rest__title::before,.bath-inside__title::before{
+  content:"";height:1px;width:26px;padding:0;margin-bottom:18px;
+  background:var(--amber);opacity:.7}
+.services__title::before{content:"01 — Отдых";height:auto;width:auto;padding-left:34px}
+.bath__title::before{content:"02 — Пар";height:auto;width:auto;padding-left:34px}
+.faq__title::before{content:"03 — Вопросы";height:auto;width:auto;padding-left:34px}
+.contacts__title::before{content:"04 — Адрес";height:auto;width:auto;padding-left:34px}
+.baths-hero__title::before{content:"Каталог";height:auto;width:auto;padding-left:34px}
+.extra__title::before{content:"Дополнительно";height:auto;width:auto;padding-left:34px}
+.terr-title::before{content:"Формат";height:auto;width:auto;padding-left:34px}
+.hotel-rooms__section-title::before{content:"Номера";height:auto;width:auto;padding-left:34px}
+.afisha-rest__title::before{content:"После события";height:auto;width:auto;padding-left:34px}
+.bath-inside__title::before{content:"Внутри";height:auto;width:auto;padding-left:34px}
+
+.services__title::before,.bath__title::before,.faq__title::before,.contacts__title::before,
+.baths-hero__title::before,.extra__title::before,.terr-title::before,
+.hotel-rooms__section-title::before,.afisha-rest__title::before,.bath-inside__title::before{
+  display:flex;align-items:center;gap:12px}
+.services__title::before,.bath__title::before,.faq__title::before,.contacts__title::before,
+.baths-hero__title::before,.extra__title::before,.terr-title::before,
+.hotel-rooms__section-title::before,.afisha-rest__title::before,.bath-inside__title::before{
+  border-left:1px solid var(--amber);padding-left:14px}
+
+/* арочные маски */
+.service-card__image{border-radius:140px 140px var(--r) var(--r)}
+.afisha-card__image{border-radius:var(--r) var(--r) 140px 140px}
+.about__photos{border-radius:200px 200px var(--r) var(--r);overflow:hidden}
+
+/* дуотон */
+.bath-gallery__item img,.afisha-card__image img,.service-card__image img,
+.room-card__image img,.format-card__image img{
+  filter:grayscale(.32) sepia(.1) contrast(1.03);transition:filter .6s var(--ease),transform .8s var(--ease)}
+.bath-gallery__item:hover img,.afisha-card:hover .afisha-card__image img,
+.service-card:hover .service-card__image img,.room-card:hover .room-card__image img,
+.format-card:hover .format-card__image img{filter:none}
+
+/* подпись по ховеру */
+.bath-card__image,.service-card__image,.afisha-card__image,.format-card__image{position:relative}
+.bath-card__image::after,.format-card__image::after{
+  content:"→";position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;background:var(--amber);color:var(--ink);
+  font-size:18px;opacity:0;transform:translateY(10px);
+  transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.bath-card:hover .bath-card__image::after,.format-card:hover .format-card__image::after{
+  opacity:1;transform:none}
+
+/* липкие заголовки */
+.services__title,.extra__title,.afisha-rest__title,.hotel-rooms__section-title{
+  position:sticky;top:96px;z-index:4;background:linear-gradient(180deg,var(--paper) 62%,transparent);
+  padding-bottom:10px}
+
+/* линия под секцией */
+.coming,.see-you,.bath,.stats-reviews,.faq,.contacts,.terr-formats,.hotel-extras{
+  position:relative}
+.coming::after,.see-you::after,.bath::after,.stats-reviews::after,.contacts::after{
+  content:"";position:absolute;left:var(--gutter);right:var(--gutter);bottom:0;height:1px;
+  background:var(--line-l);opacity:.6}
+
+/* цитата */
+.quote{background:var(--coal);color:var(--cream);padding:clamp(56px,7vw,104px) 0;position:relative;overflow:hidden}
+.quote__inner{max-width:1000px;margin:0 auto;padding-inline:var(--gutter);text-align:center}
+.quote__mark{font-family:var(--display);font-size:80px;line-height:.6;color:var(--amber);display:block;margin-bottom:18px}
+.quote__text{font-family:var(--display);font-size:clamp(22px,3vw,42px);line-height:1.25;
+  letter-spacing:.01em;text-transform:none}
+.quote__author{display:block;margin-top:26px;font-size:11px;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--amber-soft)}
+.quote::before{content:"";position:absolute;inset:auto 0 0 0;height:1px;background:var(--line-d)}

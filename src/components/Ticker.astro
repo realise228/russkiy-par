@@ -1,0 +1,15 @@
+---
+const words = ['Русский пар', 'Веники', 'Купель', 'Пармастер', 'Травяной чай', 'Мангал', 'Кедровый сруб', 'До 12 гостей'];
+---
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__row">
+    {[0, 1].map(() => (
+      <div style="display:flex">
+        {words.map((w) => (
+          <span class="ticker__item">{w}<i>✦</i></span>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>

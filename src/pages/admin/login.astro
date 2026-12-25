@@ -1,0 +1,49 @@
+---
+export const prerender = false;
+import '../../styles/style.css';
+import '../../styles/admin.css';
+import { verify, createSession, COOKIE, cookieOptions } from '../../lib/auth';
+
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const user = await verify(String(form.get('email') ?? ''), String(form.get('password') ?? ''));
+  if (user) {
+    const sid = await createSession(user.id);
+    Astro.cookies.set(COOKIE, sid, cookieOptions);
+    return Astro.redirect('/admin');
+  }
+  error = 'Неверная почта или пароль';
+}
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Вход — панель управления</title>
+  </head>
+  <body class="a">
+    <div class="a-login">
+      <div class="a-login__side">
+        <div class="a-brand">Русский пар<small>Панель управления</small></div>
+        <div>
+          <h2>Заявки, цены и афиша в одном месте</h2>
+          <p>Всё, что меняется на сайте, меняется здесь.</p>
+        </div>
+        <p style="font-size:11px;letter-spacing:.1em;text-transform:uppercase">Тула · Ясногорская, 20</p>
+      </div>
+      <div class="a-login__form">
+        <form method="post">
+          <h1>Вход</h1>
+          <div class="a-field"><label>Почта</label><input name="email" type="email" required autocomplete="username" /></div>
+          <div class="a-field"><label>Пароль</label><input name="password" type="password" required autocomplete="current-password" /></div>
+          {error && <p class="a-err">{error}</p>}
+          <button class="a-btn a-btn--gold" type="submit">Войти</button>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

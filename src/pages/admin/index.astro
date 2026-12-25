@@ -1,0 +1,128 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import db from '../../lib/db';
+
+const count = async (sql: string, ...args: any[]) => ((await db.prepare(sql).get(...args)) as { c: number }).c;
+
+const stats = {
+  today: await count("SELECT COUNT(*) c FROM bookings WHERE date(created_at) = date('now')"),
+  week: await count("SELECT COUNT(*) c FROM bookings WHERE created_at >= datetime('now','-7 days')"),
+  newB: await count("SELECT COUNT(*) c FROM bookings WHERE status = 'new'"),
+  confirmed: await count("SELECT COUNT(*) c FROM bookings WHERE status = 'confirmed'"),
+  done: await count("SELECT COUNT(*) c FROM bookings WHERE status = 'done'"),
+  cancel: await count("SELECT COUNT(*) c FROM bookings WHERE status = 'cancel'"),
+  reviews: await count('SELECT COUNT(*) c FROM reviews WHERE is_published = 0'),
+  events: await count('SELECT COUNT(*) c FROM events')
+};
+
+const days: { iso: string; label: string; c: number }[] = [];
+for (let i = 13; i >= 0; i--) {
+  const d = new Date();
+  d.setDate(d.getDate() - i);
+  const iso = d.toISOString().slice(0, 10);
+  days.push({ iso, label: iso.slice(8), c: await count('SELECT COUNT(*) c FROM bookings WHERE date(created_at) = ?', iso) });
+}
+const maxDay = Math.max(1, ...days.map((d) => d.c));
+
+const total = stats.newB + stats.confirmed + stats.done + stats.cancel || 1;
+const donut = [
+  { label: 'Новые', value: stats.newB, color: '#B88A4A' },
+  { label: 'Подтверждены', value: stats.confirmed, color: '#2F6B46' },
+  { label: 'Завершены', value: stats.done, color: '#8b9a8f' },
+  { label: 'Отмены', value: stats.cancel, color: '#8C3A2B' }
+];
+let offset = 0;
+const arcs = donut.map((d) => {
+  const len = (d.value / total) * 100;
+  const arc = { ...d, dash: `${len} ${100 - len}`, offset };
+  offset += len;
+  return arc;
+});
+
+const last = (await db.prepare('SELECT * FROM bookings ORDER BY id DESC LIMIT 6').all()) as any[];
+---
+
+<AdminLayout title="Сводка">
+  <div class="a-kpi">
+    <div class="a-kpi__card">
+      <p class="a-kpi__label">Заявок сегодня</p>
+      <p class="a-kpi__value">{stats.today}</p>
+      <p class="a-kpi__hint">за неделю: <b>{stats.week}</b></p>
+    </div>
+    <div class="a-kpi__card a-kpi__card--accent">
+      <p class="a-kpi__label">Ждут ответа</p>
+      <p class="a-kpi__value">{stats.newB}</p>
+      <p class="a-kpi__hint"><a href="/admin/broni">перейти к заявкам →</a></p>
+    </div>
+    <div class="a-kpi__card">
+      <p class="a-kpi__label">Отзывов на модерации</p>
+      <p class="a-kpi__value">{stats.reviews}</p>
+      <p class="a-kpi__hint"><a href="/admin/otzyvy">проверить →</a></p>
+    </div>
+    <div class="a-kpi__card">
+      <p class="a-kpi__label">Событий в афише</p>
+      <p class="a-kpi__value">{stats.events}</p>
+      <p class="a-kpi__hint"><a href="/admin/afisha">управлять →</a></p>
+    </div>
+  </div>
+
+  <div class="a-grid">
+    <div class="a-card">
+      <div class="a-card__head">
+        <span class="a-card__title">Заявки за две недели</span>
+        <span class="a-pill">макс. {maxDay} в день</span>
+      </div>
+      <div class="a-chart__wrap">
+        <div class="a-chart">
+          {days.map((d) => (
+            <div class="a-chart__bar" style={`height:${Math.round((d.c / maxDay) * 100)}%`} title={`${d.iso}: ${d.c}`}>
+              <span>{d.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="a-card">
+      <div class="a-card__head"><span class="a-card__title">Статусы заявок</span></div>
+      <div class="a-donut">
+        <svg viewBox="0 0 42 42">
+          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#EDE7DA" stroke-width="6" />
+          {arcs.map((a) => (
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke={a.color} stroke-width="6"
+              stroke-dasharray={a.dash} stroke-dashoffset={-a.offset} pathLength="100" />
+          ))}
+        </svg>
+        <div class="a-legend">
+          {donut.map((d) => (
+            <span><i style={`background:${d.color}`} />{d.label} — {d.value}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="a-card">
+    <div class="a-card__head">
+      <span class="a-card__title">Последние заявки</span>
+      <a class="a-btn a-btn--ghost a-btn--sm" href="/admin/broni">Все заявки</a>
+    </div>
+    {last.length === 0 ? (
+      <p class="a-empty">Заявок пока нет. Проверьте форму на сайте.</p>
+    ) : (
+      <table class="a-table">
+        <tr><th>Имя</th><th>Телефон</th><th>Дата</th><th>Гостей</th><th>Статус</th></tr>
+        {last.map((b) => (
+          <tr>
+            <td>{b.name}</td>
+            <td>{b.phone}</td>
+            <td>{b.date ?? '—'} {b.time ?? ''}</td>
+            <td>{b.guests ?? '—'}</td>
+            <td><span class={`a-pill a-pill--${b.status}`}>{b.status}</span></td>
+          </tr>
+        ))}
+      </table>
+    )}
+  </div>
+</AdminLayout>

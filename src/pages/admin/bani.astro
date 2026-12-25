@@ -1,0 +1,82 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import db from '../../lib/db';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = Number(form.get('id'));
+  const action = String(form.get('action'));
+  if (action === 'update') {
+    await db.prepare('UPDATE baths SET name = ?, short_desc = ?, is_published = ? WHERE id = ?').run(
+      String(form.get('name') ?? ''), String(form.get('short_desc') ?? ''), form.get('is_published') ? 1 : 0, id
+    );
+    for (const [key, value] of form.entries()) {
+      if (key.startsWith('row_')) await db.prepare('UPDATE bath_price_rows SET value = ? WHERE id = ?').run(String(value), Number(key.slice(4)));
+    }
+  }
+  if (action === 'toggle') await db.prepare('UPDATE baths SET is_published = 1 - is_published WHERE id = ?').run(id);
+  return Astro.redirect('/admin/bani?ok=1');
+}
+
+const baths = await db.prepare('SELECT * FROM baths ORDER BY sort').all() as any[];
+const rowsFor = await db.prepare('SELECT * FROM bath_price_rows WHERE price_id IN (SELECT id FROM bath_prices WHERE bath_id = ?) ORDER BY sort');
+const imgFor: Record<string, string> = { taiga: '/images/bath-taiga.jpg', sibir: '/images/bath-sibir.jpg', kedr: '/images/bath-kedr.jpg' };
+const ok = Astro.url.searchParams.get('ok');
+---
+
+<AdminLayout title="Бани и цены">
+  <div class="a-cards">
+    {baths.map((b) => (
+      <article class="a-bath">
+        <div class="a-bath__img"><img src={imgFor[b.slug] ?? '/images/bath-bg.jpg'} alt="" /></div>
+        <div class="a-bath__body">
+          <span class="a-bath__name">{b.name}</span>
+          <p class="a-bath__desc">{b.short_desc ?? '—'}</p>
+          <span class={`a-pill ${b.is_published ? 'a-pill--confirmed' : ''}`}>{b.is_published ? 'опубликована' : 'скрыта'}</span>
+          <div class="a-bath__foot">
+            <button class="a-btn a-btn--ghost a-btn--sm" data-open={`bath-${b.id}`}>Редактировать</button>
+            <form method="post" class="a-row-form">
+              <input type="hidden" name="id" value={b.id} />
+              <input type="hidden" name="action" value="toggle" />
+              <button class="a-btn a-btn--sm" type="submit">{b.is_published ? 'Скрыть' : 'Опубликовать'}</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  {baths.map((b) => (
+    <div class="a-drawer" id={`bath-${b.id}`}>
+      <div class="a-drawer__veil" />
+      <div class="a-drawer__panel">
+        <div class="a-drawer__head">
+          <span class="a-drawer__title">{b.name}</span>
+          <button class="a-x" data-close={`bath-${b.id}`}>×</button>
+        </div>
+        <form method="post">
+          <input type="hidden" name="id" value={b.id} />
+          <input type="hidden" name="action" value="update" />
+          <div class="a-field"><label>Название</label><input name="name" value={b.name} /></div>
+          <div class="a-field"><label>Короткое описание</label><textarea name="short_desc">{b.short_desc ?? ''}</textarea></div>
+          <div class="a-field">
+            <label>Опубликована</label>
+            <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px">
+              <input type="checkbox" name="is_published" checked={!!b.is_published} style="width:auto" /> показывать на сайте
+            </label>
+          </div>
+          <p class="a-card__title" style="margin:18px 0 10px">Цены</p>
+          {(rowsFor.all(b.id) as any[]).map((r) => (
+            <div class="a-field"><label>{r.label}</label><input name={`row_${r.id}`} value={r.value} /></div>
+          ))}
+          <button class="a-btn a-btn--gold" type="submit">Сохранить</button>
+        </form>
+        <p class="a-card__title" style="margin:20px 0 8px">Ссылки</p>
+        <a class="a-btn a-btn--ghost a-btn--sm" href={`/bani/${b.slug}`} target="_blank">Открыть страницу</a>
+      </div>
+    </div>
+  ))}
+
+  {ok && <div class="a-toast">Сохранено <b>✓</b></div>}
+</AdminLayout>

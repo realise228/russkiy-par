@@ -1,0 +1,242 @@
+---
+import '../styles/style.css';
+export const prerender = false;
+import db from '../lib/db';
+const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get('territoriya') as any)?.html ?? null;
+---
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>На территории — Русский Пар</title>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header__inner">
+      <a href="/" class="header__logo" aria-label="РП — на главную">
+        <img src="/images/logo.svg" alt="РП">
+      </a>
+
+      <nav class="header__nav">
+        <a href="/bani" class="header__link">Бани</a>
+        <a href="/otel" class="header__link">Отель</a>
+        <a href="/afisha" class="header__link">Афиша</a>
+        <a href="/territoriya" class="header__link header__link--active">На территории</a>
+        <a href="#" class="header__link">Домики у воды</a>
+        <a href="/kontakty" class="header__link">Контакты</a>
+      </nav>
+
+      <a href="tel:+79611504050" class="header__phone">+7 (961) 150-40-50</a>
+    </div>
+  </header>
+
+  {html ? <Fragment set:html={html} /> : (<main class="territory-page">
+
+    <section class="terr-hero">
+      <div class="terr-hero__content">
+        <h1 class="terr-hero__title">Отдых, который<br>продолжается за<br>пределами бани</h1>
+        <p class="terr-hero__desc">Беседки, гриль-купол и кухня под открытым небом на площадке — соберите свой идеальный день</p>
+      </div>
+
+      <div class="terr-hero__image">
+        <img src="/images/terr-hero-bg.jpg" alt="Территория">
+      </div>
+    </section>
+
+    <section class="terr-formats">
+      <div class="terr-formats__inner">
+
+        <div class="terr-header">
+          <h2 class="terr-title">Выберите свой формат</h2>
+          <p class="terr-subtitle">Пространство для любого отдыха, встреч и больших компаний</p>
+        </div>
+
+        <article class="format-card">
+          <div class="format-card__image">
+            <img src="/images/terr-besedki.jpg" alt="Беседки">
+          </div>
+          <div class="format-card__content">
+            <h3 class="format-card__title">БЕСЕДКИ</h3>
+            <p class="format-card__subtitle">Крытые беседки с мангалом</p>
+            <p class="format-card__desc">Вместимость до 25 человек, с учетом и больших компаний<br>Большое стол, зона для приготовления и мангал на территории.</p>
+            <p class="format-card__desc">Предварительная загрузка</p>
+
+            <div class="format-card__footer">
+              <span class="format-card__price">Аренда — от 2 500 ₽</span>
+              <a href="#" class="format-card__link">Подробнее →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="format-card">
+          <div class="format-card__image">
+            <img src="/images/terr-kupol.jpg" alt="Купол-гриль">
+          </div>
+          <div class="format-card__content">
+            <h3 class="format-card__title">КУПОЛ-ГРИЛЬ</h3>
+            <p class="format-card__subtitle">Гриль-купола с большим панорамным остеклением</p>
+            <p class="format-card__desc">Вместимость до 10 человек, отличная вентиляция и защита от погоды.<br>Внутри все необходимое: столы, стулья, приборы для гриля и посуда для подачи.</p>
+
+            <div class="format-card__footer">
+              <span class="format-card__price">Минимальный заказ — 4 часа</span>
+              <a href="#" class="format-card__link">Подробнее →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="format-card">
+          <div class="format-card__image">
+            <img src="/images/terr-kostrovaya.jpg" alt="Костровая зона">
+          </div>
+          <div class="format-card__content">
+            <h3 class="format-card__title">КОСТРОВАЯ ЗОНА</h3>
+            <p class="format-card__subtitle">Костровая зона на большой компании</p>
+            <p class="format-card__desc">Уютная зона с костром и лавочками, отличная подходит для вечеров под открытым небом.<br>Подача для костра и место для приготовления шашлыка и гриля.</p>
+
+            <div class="format-card__footer">
+              <span class="format-card__price">Аренда — 400 ₽</span>
+              <a href="#" class="format-card__link">Подробнее →</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="terr-kitchen">
+      <div class="terr-kitchen__inner">
+
+        <div class="terr-header">
+          <h2 class="terr-title">Услуги кухни</h2>
+          <p class="terr-subtitle">Всё необходимое для вкусного отдыха на природе —<br>приготовим, накроем и поможем организовать застолье<br>Услуги по предварительному запросу</p>
+        </div>
+
+        <div class="kitchen-grid">
+
+          <div class="kitchen-card">
+            <div class="kitchen-card__image">
+              <img src="/images/kitchen-mangal.png" alt="Мангальщик">
+            </div>
+            <div class="kitchen-card__content">
+              <h3 class="kitchen-card__title">МАНГАЛЬЩИК</h3>
+              <p class="kitchen-card__subtitle">Мясо на 5-й свежести</p>
+              <p class="kitchen-card__desc">Приготовим шашлык, овощи гриль и другие блюда на мангале — свежие и горячие</p>
+              <a href="#" class="kitchen-card__link">Подробнее →</a>
+            </div>
+          </div>
+
+          <div class="kitchen-card">
+            <div class="kitchen-card__image">
+              <img src="/images/kitchen-povar.png" alt="Повар">
+            </div>
+            <div class="kitchen-card__content">
+              <h3 class="kitchen-card__title">ПОВАР</h3>
+              <p class="kitchen-card__subtitle">Повар и команда под ваш запрос</p>
+              <p class="kitchen-card__desc">Приготовим блюда под ключ и под ваш запрос — от простых до изысканных.</p>
+              <a href="#" class="kitchen-card__link">Подробнее →</a>
+            </div>
+          </div>
+
+          <div class="kitchen-card">
+            <div class="kitchen-card__image">
+              <img src="/images/kitchen-decor.png" alt="Оформление стола">
+            </div>
+            <div class="kitchen-card__content">
+              <h3 class="kitchen-card__title">ОФОРМЛЕНИЕ СТОЛА</h3>
+              <p class="kitchen-card__subtitle">Сервировка и оформление</p>
+              <p class="kitchen-card__desc">Подготовим красивую сервировку, посуду и декор для праздничного стола и атмосферы</p>
+              <a href="#" class="kitchen-card__link">Подробнее →</a>
+            </div>
+          </div>
+
+          <div class="kitchen-card">
+            <div class="kitchen-card__image">
+              <img src="/images/kitchen-products.png" alt="Закупка продуктов">
+            </div>
+            <div class="kitchen-card__content">
+              <h3 class="kitchen-card__title">ЗАКУПКА ПРОДУКТОВ</h3>
+              <p class="kitchen-card__subtitle">Мы все организуем — по вашему списку</p>
+              <p class="kitchen-card__desc">Можем закупить продукты, упаковать, привезти и разложить все на месте</p>
+              <a href="#" class="kitchen-card__link">Подробнее →</a>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="extra-contacts" style="margin-top: 40px;">
+          <div class="extra-contacts__text">
+            <h3 class="extra-contacts__title">Ну а помощь с выбором?</h3>
+            <p class="extra-contacts__subtitle">Мы с радостью поможем!</p>
+          </div>
+
+          <div class="extra-contacts__info">
+            <a href="tel:+74872440844" class="extra-contacts__phone">+7(4872)44-08-44</a>
+            <p class="extra-contacts__address">г.Тула, ул. Ясногорская, 20</p>
+          </div>
+
+          <a href="/kontakty" class="extra-contacts__btn">Связаться с нами</a>
+        </div>
+
+      </div>
+    </section>
+
+  </main>)}
+
+  <footer class="footer">
+    <div class="footer__inner">
+
+      <div class="footer__top">
+        <div class="footer__brand">
+          <a href="/" class="footer__logo">
+            <img src="/images/footer-logo.svg" alt="Русский Пар">
+          </a>
+          <p class="footer__tagline">Загородный комплекс отдыха</p>
+        </div>
+
+        <div class="footer__col">
+          <h4 class="footer__col-title">Отдых</h4>
+          <ul class="footer__list">
+            <li><a href="/bani" class="footer__link">Бани</a></li>
+            <li><a href="/otel" class="footer__link">Отель</a></li>
+            <li><a href="#" class="footer__link">Домики у воды</a></li>
+            <li><a href="#" class="footer__link">Беседки</a></li>
+            <li><a href="#" class="footer__link">Купол-гриль</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__col">
+          <h4 class="footer__col-title">Полезное</h4>
+          <ul class="footer__list">
+            <li><a href="#" class="footer__link">Банное меню</a></li>
+            <li><a href="#" class="footer__link">Услуги кухни</a></li>
+            <li><a href="#" class="footer__link">Романтическое оформление</a></li>
+            <li><a href="#" class="footer__link">Акции</a></li>
+            <li><a href="#" class="footer__link">Бронирование</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__col">
+          <h4 class="footer__col-title">Контакты</h4>
+          <ul class="footer__list">
+            <li><a href="tel:+79611504050" class="footer__link footer__phone">+7 (961) 150-40-50</a></li>
+            <li><a href="#" class="footer__link">Как добраться</a></li>
+            <li><a href="#" class="footer__link">Карта</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <p class="footer__copyright">© Русский пар, 2026</p>
+        <div class="footer__legal">
+          <a href="/politika" class="footer__legal-link">Политика конфиденциальности</a>
+          <a href="/oferta" class="footer__legal-link">Пользовательское соглашение</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+---
+import { NAV, SITE } from '../const';
+---
+
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a class="footer__logo" href="/"><img src="/images/logo.svg" alt={SITE.name} width="150" height="64" /></a>
+        <p class="footer__tagline">Пар, которого ждёшь</p>
+      </div>
+      <div class="footer__col">
+        <p class="footer__col-title">Разделы</p>
+        <nav class="footer__list">
+          {NAV.map((item) => <a class="footer__link" href={item.href}>{item.label}</a>)}
+        </nav>
+      </div>
+      <div class="footer__col">
+        <p class="footer__col-title">Контакты</p>
+        <div class="footer__list">
+          <a class="footer__link footer__phone" href={SITE.phoneHref}>{SITE.phone}</a>
+          <span class="footer__link">{SITE.address}</span>
+          <span class="footer__link">{SITE.hours}</span>
+        </div>
+      </div>
+      <div class="footer__col">
+        <p class="footer__col-title">Соцсети</p>
+        <div class="footer__list">
+          <a class="footer__link" href={SITE.telegram} rel="noopener" target="_blank">Telegram</a>
+          <a class="footer__link" href={SITE.vk} rel="noopener" target="_blank">ВКонтакте</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p class="footer__copyright">© {new Date().getFullYear()} {SITE.name}</p>
+      <div class="footer__legal">
+        <a class="footer__legal-link" href="/politika">Политика конфиденциальности</a>
+        <a class="footer__legal-link" href="/oferta">Оферта</a>
+      </div>
+    </div>
+  </div>
+</footer>

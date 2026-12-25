@@ -1,0 +1,27 @@
+---
+import { NAV, SITE } from '../const';
+const current = Astro.url.pathname;
+---
+
+<header class="header">
+  <div class="header__inner">
+    <a class="header__logo" href="/" aria-label={SITE.name}>
+      <img src="/images/logo.svg" alt={SITE.name} width="120" height="52" />
+    </a>
+    <nav class="header__nav" aria-label="Основная навигация">
+      {NAV.map((item) => (
+        <a
+          class:list={['header__link', { 'header__link--active': item.href === current }]}
+          href={item.href}
+          aria-current={item.href === current ? 'page' : undefined}
+        >{item.label}</a>
+      ))}
+    </nav>
+    <a class="header__phone" href={SITE.phoneHref}>{SITE.phone}</a>
+    <button class="header__burger" type="button" aria-label="Открыть меню" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+    </button>
+  </div>
+</header>

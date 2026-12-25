@@ -1,0 +1,26 @@
+{
+  "name": "russkiy-par",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "node ./dist/server/entry.mjs",
+    "db:init": "node ./scripts/db-init.mjs",
+    "db:seed": "node ./scripts/db-seed.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "^9.0.0",
+    "@libsql/client": "^0.18.0",
+    "astro": "^5.2.0",
+    "bcryptjs": "^2.4.3",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/better-sqlite3": "^7.6.12",
+    "better-sqlite3": "^13.2.0",
+    "typescript": "^5.7.3"
+  }
+}

@@ -1,0 +1,50 @@
+---
+import '../styles/style.css';
+import '../styles/motion.css';
+import '../styles/v4.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../const';
+import { ClientRouter } from 'astro:transitions';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+}
+
+const { title, description = 'Русские бани, отель и территория для отдыха в Туле.', image } = Astro.props;
+const fullTitle = `${title} — ${SITE.name}`;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site ?? Astro.url)} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {image && <meta property="og:image" content={image} />}
+    <ClientRouter />
+  </head>
+  <body>
+    <Header />
+    <main><slot /></main>
+    <Footer />
+    <script>
+    </script>
+    <script is:inline>
+      document.addEventListener('click', (e) => {
+        const burger = e.target.closest('.header__burger');
+        if (!burger) return;
+        const nav = document.querySelector('.header__nav');
+        const open = nav?.classList.toggle('is-open');
+        burger.setAttribute('aria-expanded', String(!!open));
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,101 @@
+---
+import '../styles/style.css';
+import '../styles/admin.css';
+
+interface Props { title: string; search?: boolean }
+const { title, search = false } = Astro.props;
+const user = Astro.locals.user;
+const newCount = (await import('../lib/db')).default
+  .prepare("SELECT COUNT(*) c FROM bookings WHERE status = 'new'").get() as { c: number };
+const path = Astro.url.pathname;
+const items = [
+  { href: '/admin', label: 'Сводка', icon: 'M3 10h4v8H3zM10 4h4v14h-4zM17 13h4v5h-4z' },
+  { href: '/admin/broni', label: 'Заявки', icon: 'M4 5h16v14H4zM8 9h8M8 13h5' },
+  { href: '/admin/bani', label: 'Бани и цены', icon: 'M4 20V8l8-4 8 4v12M9 20v-6h6v6' },
+  { href: '/admin/afisha', label: 'Афиша', icon: 'M4 6h16v12H4zM8 10h8M8 14h5' },
+  { href: '/admin/editor', label: 'Редактор', icon: 'M4 20h16M6 16l9-9 3 3-9 9H6z' },
+  { href: '/admin/otzyvy', label: 'Отзывы', icon: 'M12 3l2.6 5.6L21 9.3l-4.5 4.2 1.1 6.5L12 17l-5.6 3 1.1-6.5L3 9.3l6.4-.7z' }
+];
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title} — панель управления</title>
+  </head>
+  <body class="a">
+    <div class="a-shell">
+      <aside class="a-side">
+        <div class="a-brand">Русский пар<small>Панель управления</small></div>
+        <nav class="a-nav">
+          {items.map((i) => (
+            <a class:list={['', { on: path === i.href }]} href={i.href}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d={i.icon} />
+              </svg>
+              {i.label}
+              {i.href === '/admin/broni' && newCount.c > 0 && <span class="a-nav__count">{newCount.c}</span>}
+            </a>
+          ))}
+        </nav>
+        <div class="a-side__foot">
+          {user && <span class="a-user">{user.email}</span>}
+          <form method="post" action="/admin/logout"><button class="a-out" type="submit">Выйти</button></form>
+          <a class="a-out" href="/" target="_blank" style="text-align:center;text-decoration:none">Открыть сайт</a>
+        </div>
+      </aside>
+
+      <div class="a-main">
+        <div class="a-top">
+          <h1>{title}</h1>
+          <div class="a-top__right">
+            {search && (
+              <label class="a-search">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" />
+                </svg>
+                <input type="search" placeholder="Поиск по имени или телефону" data-search />
+              </label>
+            )}
+            <slot name="actions" />
+          </div>
+        </div>
+        <div class="a-content"><slot /></div>
+      </div>
+    </div>
+
+    <script is:inline>
+      const openDrawer = (id) => document.getElementById(id)?.classList.add('open');
+      const closeDrawer = (id) => document.getElementById(id)?.classList.remove('open');
+      document.addEventListener('click', (e) => {
+        const open = e.target.closest('[data-open]');
+        if (open) { e.preventDefault(); openDrawer(open.dataset.open); }
+        const close = e.target.closest('[data-close]');
+        if (close) { e.preventDefault(); closeDrawer(close.dataset.close); }
+        if (e.target.classList.contains('a-drawer__veil')) e.target.parentElement.classList.remove('open');
+        const tab = e.target.closest('[data-tab]');
+        if (tab) {
+          const group = tab.parentElement;
+          group.querySelectorAll('.a-tab').forEach((t) => t.classList.remove('on'));
+          tab.classList.add('on');
+          const table = document.querySelector('[data-rows]');
+          if (table) table.querySelectorAll('tr[data-status]').forEach((row) => {
+            row.style.display = tab.dataset.tab === 'all' || row.dataset.status === tab.dataset.tab ? '' : 'none';
+          });
+        }
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.a-drawer.open').forEach((d) => d.classList.remove('open')); });
+
+      const searchInput = document.querySelector('[data-search]');
+      searchInput?.addEventListener('input', () => {
+        const q = searchInput.value.toLowerCase().trim();
+        document.querySelectorAll('tr[data-search-row]').forEach((row) => {
+          row.style.display = row.dataset.searchRow.toLowerCase().includes(q) ? '' : 'none';
+        });
+      });
+    </script>
+  </body>
+</html>

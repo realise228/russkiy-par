@@ -1,0 +1,104 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import db from '../../lib/db';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = Number(form.get('id'));
+  const action = String(form.get('action'));
+  if (action === 'status') await db.prepare('UPDATE bookings SET status = ? WHERE id = ?').run(String(form.get('status')), id);
+  if (action === 'update') {
+    await db.prepare('UPDATE bookings SET name = ?, phone = ?, date = ?, time = ?, guests = ?, comment = ? WHERE id = ?').run(
+      String(form.get('name') ?? ''), String(form.get('phone') ?? ''), String(form.get('date') ?? ''),
+      String(form.get('time') ?? ''), Number(form.get('guests') ?? 1), String(form.get('comment') ?? ''), id
+    );
+  }
+  if (action === 'delete') await db.prepare('DELETE FROM bookings WHERE id = ?').run(id);
+  return Astro.redirect('/admin/broni?ok=1');
+}
+
+const rows = await db.prepare('SELECT b.*, bt.name bath_name FROM bookings b LEFT JOIN baths bt ON bt.id = b.bath_id ORDER BY b.id DESC').all() as any[];
+const ok = Astro.url.searchParams.get('ok');
+---
+
+<AdminLayout title="Заявки" search>
+  <div class="a-tabs">
+    <button class="a-tab on" data-tab="all">Все · {rows.length}</button>
+    <button class="a-tab" data-tab="new">Новые</button>
+    <button class="a-tab" data-tab="confirmed">Подтверждены</button>
+    <button class="a-tab" data-tab="done">Завершены</button>
+    <button class="a-tab" data-tab="cancel">Отмены</button>
+  </div>
+
+  {rows.length === 0 ? (
+    <p class="a-empty">Пока ни одной заявки. Отправьте тестовую через форму на сайте.</p>
+  ) : (
+    <table class="a-table" data-rows>
+      <tr><th>Имя</th><th>Телефон</th><th>Баня</th><th>Когда</th><th>Гостей</th><th>Статус</th><th></th></tr>
+      {rows.map((b) => (
+        <tr data-status={b.status} data-search-row={`${b.name} ${b.phone}`}>
+          <td>{b.name}</td>
+          <td><a href={`tel:${b.phone}`}>{b.phone}</a></td>
+          <td>{b.bath_name ?? '—'}</td>
+          <td>{b.date ?? '—'} {b.time ?? ''}</td>
+          <td>{b.guests ?? '—'}</td>
+          <td><span class={`a-pill a-pill--${b.status}`}>{b.status}</span></td>
+          <td style="white-space:nowrap">
+            <button class="a-btn a-btn--ghost a-btn--sm" data-open={`drawer-${b.id}`}>Открыть</button>
+          </td>
+        </tr>
+      ))}
+    </table>
+  )}
+
+  {rows.map((b) => (
+    <div class="a-drawer" id={`drawer-${b.id}`}>
+      <div class="a-drawer__veil" />
+      <div class="a-drawer__panel">
+        <div class="a-drawer__head">
+          <span class="a-drawer__title">Заявка #{b.id}</span>
+          <button class="a-x" data-close={`drawer-${b.id}`}>×</button>
+        </div>
+        <dl class="a-dl">
+          <div><dt>Создана</dt><dd>{b.created_at}</dd></div>
+          <div><dt>Баня</dt><dd>{b.bath_name ?? '—'}</dd></div>
+          <div><dt>Статус</dt><dd><span class={`a-pill a-pill--${b.status}`}>{b.status}</span></dd></div>
+        </dl>
+        <form method="post">
+          <input type="hidden" name="id" value={b.id} />
+          <input type="hidden" name="action" value="update" />
+          <div class="a-field"><label>Имя</label><input name="name" value={b.name} /></div>
+          <div class="a-field"><label>Телефон</label><input name="phone" value={b.phone} /></div>
+          <div class="a-field"><label>Дата</label><input name="date" type="date" value={b.date ?? ''} /></div>
+          <div class="a-field"><label>Время</label><input name="time" type="time" value={b.time ?? ''} /></div>
+          <div class="a-field"><label>Гостей</label><input name="guests" type="number" min="1" value={b.guests ?? 1} /></div>
+          <div class="a-field"><label>Комментарий</label><textarea name="comment">{b.comment ?? ''}</textarea></div>
+          <button class="a-btn a-btn--gold" type="submit">Сохранить</button>
+        </form>
+
+        <div class="a-field" style="margin-top:18px">
+          <label>Сменить статус</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            {['new', 'confirmed', 'done', 'cancel'].map((s) => (
+              <form method="post" class="a-row-form">
+                <input type="hidden" name="id" value={b.id} />
+                <input type="hidden" name="action" value="status" />
+                <input type="hidden" name="status" value={s} />
+                <button class={`a-btn a-btn--sm ${b.status === s ? 'a-btn--gold' : 'a-btn--ghost'}`} type="submit">{s}</button>
+              </form>
+            ))}
+          </div>
+        </div>
+
+        <form method="post" style="margin-top:18px">
+          <input type="hidden" name="id" value={b.id} />
+          <input type="hidden" name="action" value="delete" />
+          <button class="a-btn a-btn--danger" type="submit">Удалить заявку</button>
+        </form>
+      </div>
+    </div>
+  ))}
+
+  {ok && <div class="a-toast">Сохранено <b>✓</b></div>}
+</AdminLayout>
