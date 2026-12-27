@@ -1,161 +1,410 @@
 ---
 export const prerender = false;
-import AdminLayout from '../../layouts/AdminLayout.astro';
+import '../../styles/style.css';
+import '../../styles/admin.css';
 import db from '../../lib/db';
 import { EDITABLE_PAGES } from '../../lib/pages';
 
-const custom = await db.prepare('SELECT slug, title FROM custom_pages ORDER BY id DESC').all() as any[];
-const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c.title + ' (своя)', url: '/' + c.slug }))];
+const custom = (await db.prepare('SELECT slug, title FROM custom_pages ORDER BY id DESC').all()) as any[];
+const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c.title, url: '/' + c.slug }))];
 ---
 
-<AdminLayout title="Редактор">
-  <div class="ed">
-    <aside class="ed__list">
-      <p class="a-card__title" style="padding:6px 12px">Страницы</p>
-      {pages.map((p) => (
-        <span class="ed__item" data-slug={p.slug} data-url={p.url}>{p.title}</span>
-      ))}
-      <hr style="border:none;border-top:1px solid var(--a-line);margin:10px 4px" />
-      <div style="padding:4px 8px;display:grid;gap:6px">
-        <input id="np-title" placeholder="Название страницы" style="padding:8px;border:1px solid var(--a-line);border-radius:6px;font-size:12px" />
-        <input id="np-slug" placeholder="адрес: novaya-stranica" style="padding:8px;border:1px solid var(--a-line);border-radius:6px;font-size:12px" />
-        <button class="ed__btn" id="np-add" type="button">Создать страницу</button>
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Редактор — Русский Пар</title>
+    <style>
+      :root { --g:#B88A4A; --d:#16241E; --d2:#1E3229; --l:#2E4438; --c:#F3EEE4; --m:#93A398; }
+      * { box-sizing: border-box; }
+      body.edx { margin:0; background:var(--d); color:var(--c); font:14px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif; display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+      .edx__bar { display:flex; align-items:center; gap:6px; padding:8px 12px; background:var(--d2); border-bottom:1px solid var(--l); flex-wrap:wrap; }
+      .edx__back { color:var(--c); text-decoration:none; font-size:12px; padding:8px 10px; border:1px solid var(--l); border-radius:6px; }
+      .edx__back:hover { border-color:var(--g); color:var(--g); }
+      .edx__sep { width:1px; height:22px; background:var(--l); margin:0 4px; }
+      .edx__group { display:flex; gap:2px; }
+      .edx__btn { background:transparent; border:1px solid transparent; color:var(--c); border-radius:5px; min-width:30px; height:30px; padding:0 7px; font-size:12px; cursor:pointer; }
+      .edx__btn:hover { background:var(--l); }
+      .edx__btn.is-on { background:var(--g); color:#16241E; font-weight:600; }
+      .edx__color { width:30px; height:30px; border:1px solid var(--l); border-radius:5px; padding:2px; background:transparent; cursor:pointer; }
+      .edx__status { margin-left:auto; font-size:11px; color:var(--m); }
+      .edx__status.dirty { color:var(--g); }
+      .edx__save { background:var(--g); color:#16241E; border:none; border-radius:6px; height:32px; padding:0 16px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; font-weight:700; cursor:pointer; }
+      .edx__reset { background:transparent; color:var(--c); border:1px solid var(--l); border-radius:6px; height:32px; padding:0 12px; font-size:11px; cursor:pointer; }
+      .edx__body { display:flex; flex:1; min-height:0; }
+      .edx__side { width:220px; flex:none; border-right:1px solid var(--l); overflow:auto; padding:10px; }
+      .edx__side-t { margin:4px 6px 8px; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--m); }
+      .edx__item { display:block; padding:9px 10px; border-radius:6px; font-size:12px; cursor:pointer; color:var(--c); }
+      .edx__item:hover { background:var(--d2); }
+      .edx__item.is-on { background:var(--g); color:#16241E; font-weight:600; }
+      .edx__new { margin-top:14px; padding-top:12px; border-top:1px solid var(--l); display:grid; gap:6px; }
+      .edx__new input { background:var(--d2); border:1px solid var(--l); color:var(--c); border-radius:5px; padding:7px 8px; font-size:12px; }
+      .edx__new button { background:transparent; border:1px dashed var(--l); color:var(--m); border-radius:5px; padding:7px; font-size:11px; cursor:pointer; }
+      .edx__new button:hover { border-color:var(--g); color:var(--g); }
+      .edx__stage { flex:1; overflow:auto; display:flex; justify-content:center; align-items:flex-start; padding:0; background:#0F1915; }
+      .edx__empty { color:var(--m); font-size:13px; margin:auto; padding:40px; text-align:center; }
+      #frame { width:100%; height:100%; border:0; background:#fff; display:none; }
+      #frame.on { display:block; }
+      .edx__crumb { height:26px; flex:none; display:flex; align-items:center; gap:6px; padding:0 12px; font-size:11px; color:var(--m); border-top:1px solid var(--l); background:var(--d2); }
+      .edx__crumb b { color:var(--g); font-weight:600; }
+      .edx__modal { position:fixed; inset:0; background:rgba(10,18,14,.8); display:flex; align-items:center; justify-content:center; z-index:50; }
+      .edx__modal[hidden] { display:none; }
+      .edx__box { width:min(760px,92vw); max-height:84vh; background:var(--d2); border:1px solid var(--l); border-radius:12px; display:flex; flex-direction:column; }
+      .edx__box-h { display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--l); }
+      .edx__box-h b { font-size:13px; }
+      .edx__box-h .x { margin-left:auto; background:transparent; border:1px solid var(--l); color:var(--c); width:28px; height:28px; border-radius:5px; cursor:pointer; }
+      .edx__up { padding:10px 14px; border-bottom:1px solid var(--l); }
+      .edx__grid { overflow:auto; padding:12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:8px; }
+      .edx__grid img { width:100%; height:80px; object-fit:cover; border-radius:6px; cursor:pointer; border:1px solid transparent; background:#000; }
+      .edx__grid img:hover { border-color:var(--g); }
+    </style>
+  </head>
+  <body class="edx">
+    <header class="edx__bar">
+      <a class="edx__back" id="exit" href="/admin">← К админке</a>
+      <div class="edx__sep"></div>
+      <div class="edx__group">
+        <button class="edx__btn is-on" data-mode="edit">Правка</button>
+        <button class="edx__btn" data-mode="preview">Просмотр</button>
       </div>
-    </aside>
+      <div class="edx__sep"></div>
+      <div class="edx__group">
+        <button class="edx__btn is-on" data-w="100%" title="Десктоп">▭</button>
+        <button class="edx__btn" data-w="820" title="Планшет">▯</button>
+        <button class="edx__btn" data-w="400" title="Телефон">▮</button>
+      </div>
+      <div class="edx__sep"></div>
+      <div class="edx__group">
+        <button class="edx__btn" data-cmd="bold" title="Жирный"><b>Ж</b></button>
+        <button class="edx__btn" data-cmd="italic" title="Курсив"><i>К</i></button>
+        <button class="edx__btn" data-cmd="underline" title="Подчёркнутый"><u>Ч</u></button>
+      </div>
+      <div class="edx__sep"></div>
+      <div class="edx__group">
+        <button class="edx__btn" data-block="h1">H1</button>
+        <button class="edx__btn" data-block="h2">H2</button>
+        <button class="edx__btn" data-block="h3">H3</button>
+        <button class="edx__btn" data-block="p">¶</button>
+        <button class="edx__btn" data-block="blockquote">❝</button>
+        <button class="edx__btn" data-cmd="insertUnorderedList">•</button>
+      </div>
+      <div class="edx__sep"></div>
+      <div class="edx__group">
+        <input class="edx__color" type="color" id="fg" value="#B88A4A" title="Цвет текста" />
+        <input class="edx__color" type="color" id="bg" value="#F8F5EC" title="Фон текста" />
+        <button class="edx__btn" data-clear title="Убрать формат">✕</button>
+      </div>
+      <div class="edx__sep"></div>
+      <div class="edx__group">
+        <button class="edx__btn" data-link title="Ссылка">🔗</button>
+        <button class="edx__btn" data-img title="Картинка">🖼</button>
+        <button class="edx__btn" data-cmd="justifyLeft">⇤</button>
+        <button class="edx__btn" data-cmd="justifyCenter">↔</button>
+        <button class="edx__btn" data-cmd="justifyRight">⇥</button>
+      </div>
+      <div class="edx__sep"></div>
+      <div class="edx__group">
+        <button class="edx__btn" data-cmd="undo" title="Отменить">↶</button>
+        <button class="edx__btn" data-cmd="redo" title="Повторить">↷</button>
+      </div>
+      <span class="edx__status" id="status">Выберите страницу</span>
+      <button class="edx__reset" id="reset">Сбросить</button>
+      <button class="edx__save" id="save">Сохранить</button>
+    </header>
 
-    <div class="ed__main">
-      <div class="ed__bar">
-        <button class="ed__btn" data-cmd="bold" title="Жирный"><b>Ж</b></button>
-        <button class="ed__btn" data-cmd="italic" title="Курсив"><i>К</i></button>
-        <button class="ed__btn" data-cmd="underline" title="Подчёркнутый"><u>Ч</u></button>
-        <div class="ed__sep"></div>
-        <button class="ed__btn" data-block="h1">H1</button>
-        <button class="ed__btn" data-block="h2">H2</button>
-        <button class="ed__btn" data-block="h3">H3</button>
-        <button class="ed__btn" data-block="p">Абзац</button>
-        <div class="ed__sep"></div>
-        <input class="ed__color" type="color" id="ed-color" value="#B88A4A" title="Цвет текста" />
-        <button class="ed__btn" data-color-reset title="Сбросить цвет">×цвет</button>
-        <div class="ed__sep"></div>
-        <button class="ed__btn" data-cmd="createLink" title="Ссылка">Ссылка</button>
-        <button class="ed__btn" data-img title="Картинка">Картинка</button>
-        <button class="ed__btn" data-clear title="Убрать формат">Очистить</button>
-        <div class="ed__sep"></div>
-        <button class="ed__btn" data-cmd="undo" title="Отменить">↶</button>
-        <button class="ed__reset" id="ed-reset" type="button">Сбросить страницу</button>
-        <button class="ed__save" id="ed-save" type="button">Сохранить</button>
-      </div>
-      <p class="ed__hint" id="ed-hint">Выберите страницу слева. Кликните по тексту и правьте. Изображения вставляются по адресу.</p>
-      <iframe class="ed__frame" id="ed-frame" title="Редактор страницы"></iframe>
+    <div class="edx__body">
+      <aside class="edx__side">
+        <p class="edx__side-t">Страницы</p>
+        {pages.map((p) => (
+          <span class="edx__item" data-slug={p.slug} data-url={p.url}>{p.title}</span>
+        ))}
+        <div class="edx__new">
+          <input id="np-title" placeholder="Название страницы" />
+          <input id="np-slug" placeholder="адрес: novaya" />
+          <button id="np-create">+ Создать страницу</button>
+        </div>
+      </aside>
+      <main class="edx__stage" id="stage">
+        <p class="edx__empty" id="empty">Выберите страницу слева, кликните по тексту и правьте.<br />Ctrl+S — сохранить, Esc — снять выделение.</p>
+        <iframe id="frame" title="Страница"></iframe>
+      </main>
     </div>
-  </div>
 
-  <script>
-    const frame = document.getElementById('ed-frame') as HTMLIFrameElement;
-    const hint = document.getElementById('ed-hint') as HTMLElement;
-    const colorInput = document.getElementById('ed-color') as HTMLInputElement;
-    let slug = '';
+    <div class="edx__crumb" id="crumb"><b>—</b> элемент не выбран</div>
 
-    const doc = () => frame.contentDocument;
+    <div class="edx__modal" id="modal" hidden>
+      <div class="edx__box">
+        <div class="edx__box-h">
+          <b>Медиатека</b>
+          <button class="x" id="m-close">✕</button>
+        </div>
+        <div class="edx__up">
+          <input type="file" id="m-file" accept="image/*" />
+        </div>
+        <div class="edx__grid" id="m-grid"></div>
+      </div>
+    </div>
 
-    function loadPage(s: string, url: string) {
-      slug = s;
-      document.querySelectorAll('.ed__item').forEach((el) => el.classList.toggle('on', (el as HTMLElement).dataset.slug === s));
-      frame.src = url + '?edit=1';
-      hint!.textContent = 'Кликните по тексту и правьте. Выделите слово, чтобы задать цвет или ссылку.';
-    }
+    <script>
+      const frame = document.getElementById('frame') as HTMLIFrameElement;
+      const statusEl = document.getElementById('status') as HTMLElement;
+      const crumb = document.getElementById('crumb') as HTMLElement;
+      const empty = document.getElementById('empty') as HTMLElement;
+      const grid = document.getElementById('m-grid') as HTMLElement;
+      const modal = document.getElementById('modal') as HTMLElement;
+      let slug = '';
+      let mode: 'edit' | 'preview' = 'edit';
+      let dirty = false;
+      let range: Range | null = null;
 
-    frame.addEventListener('load', () => {
-      const d = doc();
-      if (!d) return;
-      const main = d.querySelector('main');
-      if (!main) return;
-      main.setAttribute('contenteditable', 'true');
-      main.style.outline = 'none';
-      main.addEventListener('click', (e) => {
-        const a = (e.target as HTMLElement).closest('a');
-        if (a && !d.getSelection()?.toString()) e.preventDefault();
-      });
-    });
+      const d = () => frame.contentDocument;
+      const main = () => d()?.querySelector('main') ?? null;
 
-    function exec(cmd: string, value?: string) {
-      const d = doc();
-      if (!d) return;
-      d.execCommand(cmd, false, value);
-      frame.contentWindow?.focus();
-    }
+      function say(text: string, warn = false) {
+        statusEl.textContent = text;
+        statusEl.classList.toggle('dirty', warn);
+      }
 
-    document.querySelectorAll('[data-cmd]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const cmd = (btn as HTMLElement).dataset.cmd!;
-        if (cmd === 'createLink') {
-          const url = prompt('Адрес ссылки:', 'https://');
-          if (url) exec('createLink', url);
+      function markDirty() {
+        dirty = true;
+        say('Есть несохранённые правки', true);
+      }
+
+      function loadPage(s: string, url: string) {
+        if (dirty && !confirm('Несохранённые правки потеряются. Продолжить?')) return;
+        slug = s;
+        dirty = false;
+        range = null;
+        document.querySelectorAll('.edx__item').forEach((el) =>
+          el.classList.toggle('is-on', (el as HTMLElement).dataset.slug === s)
+        );
+        empty.style.display = 'none';
+        frame.classList.add('on');
+        frame.src = url;
+        say('Загрузка…');
+      }
+
+      function applyMode() {
+        const doc = d();
+        const m = main();
+        if (!doc || !m) return;
+        if (mode === 'edit') {
+          m.setAttribute('contenteditable', 'true');
+          doc.body.classList.add('edx-live');
+          say('Режим правки');
+        } else {
+          m.removeAttribute('contenteditable');
+          doc.body.classList.remove('edx-live');
+          say('Просмотр — ссылки работают');
+        }
+        document.querySelectorAll('[data-mode]').forEach((b) =>
+          b.classList.toggle('is-on', (b as HTMLElement).dataset.mode === mode)
+        );
+      }
+
+      frame.addEventListener('load', () => {
+        const doc = d();
+        const m = main();
+        if (!doc || !m) {
+          say('На этой странице нет блока main');
           return;
         }
-        exec(cmd);
+        const style = doc.createElement('style');
+        style.textContent = `
+          .edx-live *:hover { outline: 1px dashed rgba(184,138,74,.55); outline-offset: 2px; }
+          .edx-live a, .edx-live button { cursor: text; }
+          .edx-live main:focus { outline: none; }
+        `;
+        doc.head.appendChild(style);
+
+        m.addEventListener('input', markDirty);
+        doc.addEventListener('selectionchange', () => {
+          const sel = doc.getSelection();
+          if (sel && sel.rangeCount && m.contains(sel.anchorNode)) {
+            range = sel.getRangeAt(0).cloneRange();
+            const path: string[] = [];
+            let n: Node | null = sel.anchorNode;
+            while (n && n !== m) {
+              if (n.nodeType === 1) path.unshift((n as HTMLElement).tagName.toLowerCase());
+              n = n.parentNode;
+            }
+            crumb.innerHTML = '<b>main</b> ' + path.map((t) => '› ' + t).join(' ');
+          }
+        });
+        doc.addEventListener('click', (e) => {
+          if (mode !== 'edit') return;
+          const a = (e.target as HTMLElement)?.closest?.('a');
+          if (a) e.preventDefault();
+        });
+        doc.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            save();
+          }
+          if (e.key === 'Escape') {
+            doc.getSelection()?.removeAllRanges();
+            crumb.innerHTML = '<b>—</b> элемент не выбран';
+          }
+        });
+
+        applyMode();
       });
-    });
 
-    document.querySelectorAll('[data-block]').forEach((btn) => {
-      btn.addEventListener('click', () => exec('formatBlock', `<${(btn as HTMLElement).dataset.block}>`));
-    });
+      function focusFrame() {
+        const win = frame.contentWindow;
+        if (!win) return;
+        win.focus();
+        if (range) {
+          const sel = win.getSelection();
+          sel?.removeAllRanges();
+          sel?.addRange(range);
+        }
+      }
 
-    document.querySelectorAll('[data-color-reset]').forEach((btn) => {
-      btn.addEventListener('click', () => exec('foreColor', '#1F362D'));
-    });
+      function exec(cmd: string, val?: string) {
+        if (mode !== 'edit') applyMode();
+        focusFrame();
+        d()?.execCommand(cmd, false, val ?? null);
+        markDirty();
+      }
 
-    colorInput.addEventListener('input', () => exec('foreColor', colorInput.value));
+      document.querySelectorAll('[data-cmd]').forEach((b) =>
+        b.addEventListener('click', () => exec((b as HTMLElement).dataset.cmd!))
+      );
+      document.querySelectorAll('[data-block]').forEach((b) =>
+        b.addEventListener('click', () => exec('formatBlock', '<' + (b as HTMLElement).dataset.block + '>'))
+      );
+      document.querySelectorAll('[data-clear]').forEach((b) =>
+        b.addEventListener('click', () => { exec('removeFormat'); exec('formatBlock', '<p>'); })
+      );
+      document.getElementById('fg')?.addEventListener('input', (e) => exec('foreColor', (e.target as HTMLInputElement).value));
+      document.getElementById('bg')?.addEventListener('input', (e) => exec('hiliteColor', (e.target as HTMLInputElement).value));
 
-    document.querySelectorAll('[data-clear]').forEach((btn) => {
-      btn.addEventListener('click', () => { exec('removeFormat'); exec('formatBlock', '<p>'); });
-    });
+      document.querySelectorAll('[data-link]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const url = prompt('Адрес ссылки:', 'https://');
+          if (url) exec('createLink', url);
+        })
+      );
 
-    document.querySelectorAll('[data-img]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const url = prompt('Адрес картинки (например /images/bath-kedr.jpg):');
-        if (!url) return;
-        exec('insertHTML', `<img src="${url}" alt="" style="max-width:100%;border-radius:12px;margin:16px 0" />`);
+      document.querySelectorAll('[data-mode]').forEach((b) =>
+        b.addEventListener('click', () => {
+          mode = (b as HTMLElement).dataset.mode as 'edit' | 'preview';
+          applyMode();
+        })
+      );
+
+      document.querySelectorAll('[data-w]').forEach((b) =>
+        b.addEventListener('click', () => {
+          frame.style.width = (b as HTMLElement).dataset.w + (b as HTMLElement).dataset.w === '100%' ? '100%' : 'px';
+          frame.style.width = (b as HTMLElement).dataset.w === '100%' ? '100%' : (b as HTMLElement).dataset.w + 'px';
+          document.querySelectorAll('[data-w]').forEach((x) => x.classList.remove('is-on'));
+          b.classList.add('is-on');
+        })
+      );
+
+      async function openLibrary() {
+        modal.hidden = false;
+        grid.innerHTML = '<p style="color:#93A398;font-size:12px">Загрузка…</p>';
+        const res = await fetch('/api/admin/images');
+        if (!res.ok) { grid.innerHTML = '<p style="color:#93A398;font-size:12px">Не удалось загрузить</p>'; return; }
+        const data = await res.json();
+        grid.innerHTML = '';
+        [...data.uploads, ...data.files].forEach((it: any) => {
+          const img = document.createElement('img');
+          img.src = it.url;
+          img.title = it.name;
+          img.addEventListener('click', () => {
+            insertImage(it.url);
+            modal.hidden = true;
+          });
+          grid.appendChild(img);
+        });
+      }
+
+      function insertImage(url: string) {
+        exec('insertHTML', '<img src="' + url + '" alt="" style="max-width:100%;height:auto;border-radius:12px;margin:16px 0;display:block" />');
+      }
+
+      document.querySelectorAll('[data-img]').forEach((b) => b.addEventListener('click', openLibrary));
+      document.getElementById('m-close')?.addEventListener('click', () => { modal.hidden = true; });
+
+      document.getElementById('m-file')?.addEventListener('change', async (e) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+        const b64 = await new Promise<string>((ok) => {
+          const fr = new FileReader();
+          fr.onload = () => ok(String(fr.result).split(',')[1] ?? '');
+          fr.readAsDataURL(file);
+        });
+        const res = await fetch('/api/admin/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: file.name, mime: file.type, b64 })
+        });
+        if (!res.ok) { alert('Не загрузилось: ' + (await res.text())); return; }
+        const { url } = await res.json();
+        insertImage(url);
+        modal.hidden = true;
       });
-    });
 
-    document.getElementById('ed-save')?.addEventListener('click', async () => {
-      const main = doc()?.querySelector('main');
-      if (!main || !slug) return;
-      main.querySelectorAll('a').forEach((a) => a.removeAttribute('onclick'));
-      const html = main.outerHTML;
-      const res = await fetch('/api/admin/save-page', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug, html })
+      async function save() {
+        const m = main();
+        if (!m || !slug) return;
+        m.removeAttribute('contenteditable');
+        const html = m.outerHTML;
+        const res = await fetch('/api/admin/save-page', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, html })
+        });
+        if (res.ok) {
+          dirty = false;
+          say('Сохранено в ' + new Date().toLocaleTimeString('ru-RU'));
+          applyMode();
+        } else {
+          say('Ошибка сохранения', true);
+        }
+      }
+
+      document.getElementById('save')?.addEventListener('click', save);
+
+      document.getElementById('reset')?.addEventListener('click', async () => {
+        if (!slug || !confirm('Вернуть исходную вёрстку страницы? Все правки пропадут.')) return;
+        const res = await fetch('/api/admin/save-page', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, reset: true })
+        });
+        if (res.ok) { dirty = false; frame.src = frame.src; }
       });
-      hint!.textContent = res.ok ? 'Сохранено. Обновите страницу на сайте — изменения уже там.' : 'Ошибка сохранения';
-    });
 
-    document.getElementById('ed-reset')?.addEventListener('click', async () => {
-      if (!slug || !confirm('Вернуть исходную вёрстку страницы?')) return;
-      const res = await fetch('/api/admin/save-page', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug, reset: true })
+      document.getElementById('exit')?.addEventListener('click', (e) => {
+        if (dirty && !confirm('Есть несохранённые правки. Выйти без сохранения?')) e.preventDefault();
       });
-      if (res.ok) { frame.src = frame.src; hint!.textContent = 'Страница сброшена к исходной.'; }
-    });
 
-    document.getElementById('np-add')?.addEventListener('click', async () => {
-      const title = (document.getElementById('np-title') as HTMLInputElement).value;
-      const s = (document.getElementById('np-slug') as HTMLInputElement).value;
-      const res = await fetch('/api/admin/new-page', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, slug: s })
+      document.getElementById('np-create')?.addEventListener('click', async () => {
+        const title = (document.getElementById('np-title') as HTMLInputElement).value.trim();
+        const s = (document.getElementById('np-slug') as HTMLInputElement).value.trim();
+        if (!title || !s) { alert('Нужны название и адрес'); return; }
+        const res = await fetch('/api/admin/new-page', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, slug: s })
+        });
+        if (!res.ok) { alert(await res.text()); return; }
+        location.reload();
       });
-      if (res.ok) location.reload();
-      else hint!.textContent = await res.text();
-    });
 
-    document.querySelectorAll('.ed__item').forEach((el) => {
-      el.addEventListener('click', () => loadPage((el as HTMLElement).dataset.slug!, (el as HTMLElement).dataset.url!));
-    });
-  </script>
-</AdminLayout>
+      document.querySelectorAll('.edx__item').forEach((el) =>
+        el.addEventListener('click', () => loadPage((el as HTMLElement).dataset.slug!, (el as HTMLElement).dataset.url!))
+      );
+
+      window.addEventListener('beforeunload', (e) => {
+        if (dirty) e.preventDefault();
+      });
+    </script>
+  </body>
+</html>
