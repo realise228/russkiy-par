@@ -27,7 +27,11 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
       .edx__group { display:flex; gap:2px; }
       .edx__btn { background:transparent; border:1px solid transparent; color:var(--c); border-radius:5px; min-width:30px; height:30px; padding:0 7px; font-size:12px; cursor:pointer; }
       .edx__btn:hover { background:var(--l); }
+      .edx__btn:disabled { opacity:.35; cursor:default; background:transparent; }
       .edx__btn.is-on { background:var(--g); color:#16241E; font-weight:600; }
+      .edx__modes { display:flex; border:1px solid var(--l); border-radius:7px; overflow:hidden; }
+      .edx__modes button { border:0; background:transparent; color:var(--c); height:32px; padding:0 14px; font-size:12px; cursor:pointer; }
+      .edx__modes button.is-on { background:var(--g); color:#16241E; font-weight:700; }
       .edx__color { width:30px; height:30px; border:1px solid var(--l); border-radius:5px; padding:2px; background:transparent; cursor:pointer; }
       .edx__status { margin-left:auto; font-size:11px; color:var(--m); }
       .edx__status.dirty { color:var(--g); }
@@ -43,8 +47,8 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
       .edx__new input { background:var(--d2); border:1px solid var(--l); color:var(--c); border-radius:5px; padding:7px 8px; font-size:12px; }
       .edx__new button { background:transparent; border:1px dashed var(--l); color:var(--m); border-radius:5px; padding:7px; font-size:11px; cursor:pointer; }
       .edx__new button:hover { border-color:var(--g); color:var(--g); }
-      .edx__stage { flex:1; overflow:auto; display:flex; justify-content:center; align-items:flex-start; padding:0; background:#0F1915; }
-      .edx__empty { color:var(--m); font-size:13px; margin:auto; padding:40px; text-align:center; }
+      .edx__stage { flex:1; overflow:auto; display:flex; justify-content:center; align-items:flex-start; background:#0F1915; }
+      .edx__empty { color:var(--m); font-size:13px; margin:auto; padding:40px; text-align:center; line-height:1.7; }
       #frame { width:100%; height:100%; border:0; background:#fff; display:none; }
       #frame.on { display:block; }
       .edx__crumb { height:26px; flex:none; display:flex; align-items:center; gap:6px; padding:0 12px; font-size:11px; color:var(--m); border-top:1px solid var(--l); background:var(--d2); }
@@ -65,12 +69,13 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
     <header class="edx__bar">
       <a class="edx__back" id="exit" href="/admin">← К админке</a>
       <div class="edx__sep"></div>
-      <div class="edx__group">
-        <button class="edx__btn is-on" data-mode="edit">Правка</button>
-        <button class="edx__btn" data-mode="preview">Просмотр</button>
+      <div class="edx__modes">
+        <button data-mode="edit" class="is-on">Правка</button>
+        <button data-mode="preview">Просмотр</button>
       </div>
       <div class="edx__sep"></div>
       <div class="edx__group">
+        <button class="edx__btn" id="back" title="Назад по истории">↩</button>
         <button class="edx__btn is-on" data-w="100%" title="Десктоп">▭</button>
         <button class="edx__btn" data-w="820" title="Планшет">▯</button>
         <button class="edx__btn" data-w="400" title="Телефон">▮</button>
@@ -127,7 +132,12 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
         </div>
       </aside>
       <main class="edx__stage" id="stage">
-        <p class="edx__empty" id="empty">Выберите страницу слева, кликните по тексту и правьте.<br />Ctrl+S — сохранить, Esc — снять выделение.</p>
+        <p class="edx__empty" id="empty">
+          Выберите страницу слева.<br />
+          <b>Клик</b> — как на сайте, кнопки и ссылки работают.<br />
+          <b>Двойной клик</b> по тексту — править его.<br />
+          <b>Просмотр</b> — полностью живая страница без правки.
+        </p>
         <iframe id="frame" title="Страница"></iframe>
       </main>
     </div>
@@ -140,9 +150,7 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
           <b>Медиатека</b>
           <button class="x" id="m-close">✕</button>
         </div>
-        <div class="edx__up">
-          <input type="file" id="m-file" accept="image/*" />
-        </div>
+        <div class="edx__up"><input type="file" id="m-file" accept="image/*" /></div>
         <div class="edx__grid" id="m-grid"></div>
       </div>
     </div>
@@ -158,6 +166,8 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
       let mode: 'edit' | 'preview' = 'edit';
       let dirty = false;
       let range: Range | null = null;
+      let activeEl: HTMLElement | null = null;
+      let navTimer = 0;
 
       const d = () => frame.contentDocument;
       const main = () => d()?.querySelector('main') ?? null;
@@ -166,87 +176,116 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
         statusEl.textContent = text;
         statusEl.classList.toggle('dirty', warn);
       }
-
-      function markDirty() {
-        dirty = true;
-        say('Есть несохранённые правки', true);
-      }
+      function markDirty() { dirty = true; say('Не сохранено', true); }
 
       function loadPage(s: string, url: string) {
         if (dirty && !confirm('Несохранённые правки потеряются. Продолжить?')) return;
-        slug = s;
-        dirty = false;
-        range = null;
+        slug = s; dirty = false; range = null; activeEl = null;
         document.querySelectorAll('.edx__item').forEach((el) =>
-          el.classList.toggle('is-on', (el as HTMLElement).dataset.slug === s)
-        );
+          el.classList.toggle('is-on', (el as HTMLElement).dataset.slug === s));
         empty.style.display = 'none';
         frame.classList.add('on');
         frame.src = url;
         say('Загрузка…');
       }
 
+      function stopEdit() {
+        if (!activeEl) return;
+        activeEl.removeAttribute('contenteditable');
+        activeEl = null;
+        crumb.innerHTML = '<b>—</b> элемент не выбран';
+      }
+
+      function startEdit(el: HTMLElement, x: number, y: number) {
+        stopEdit();
+        activeEl = el;
+        el.setAttribute('contenteditable', 'true');
+        el.focus();
+        const doc = d()!;
+        const sel = doc.getSelection();
+        if (sel) {
+          sel.removeAllRanges();
+          const r = (doc as any).caretRangeFromPoint?.(x, y) as Range | null;
+          if (r) { sel.addRange(r); range = r.cloneRange(); } else {
+            const rr = doc.createRange(); rr.selectNodeContents(el); rr.collapse(false);
+            sel.addRange(rr); range = rr.cloneRange();
+          }
+        }
+        const path: string[] = [];
+        let n: Node | null = el;
+        const m = main();
+        while (n && n !== m) {
+          if (n.nodeType === 1) path.unshift((n as HTMLElement).tagName.toLowerCase());
+          n = n.parentNode;
+        }
+        crumb.innerHTML = '<b>main</b> ' + path.map((t) => '› ' + t).join(' ');
+        say('Правится ' + el.tagName.toLowerCase() + ' — Esc, чтобы закончить');
+      }
+
       function applyMode() {
         const doc = d();
         const m = main();
         if (!doc || !m) return;
-        if (mode === 'edit') {
-          m.setAttribute('contenteditable', 'true');
-          doc.body.classList.add('edx-live');
-          say('Режим правки');
-        } else {
-          m.removeAttribute('contenteditable');
-          doc.body.classList.remove('edx-live');
-          say('Просмотр — ссылки работают');
-        }
+        if (mode === 'preview') stopEdit();
+        doc.body.classList.toggle('edx-live', mode === 'edit');
         document.querySelectorAll('[data-mode]').forEach((b) =>
-          b.classList.toggle('is-on', (b as HTMLElement).dataset.mode === mode)
-        );
+          b.classList.toggle('is-on', (b as HTMLElement).dataset.mode === mode));
+        document.querySelectorAll('[data-cmd],[data-block],[data-clear],[data-img],[data-link]').forEach((b) => {
+          (b as HTMLButtonElement).disabled = mode === 'preview';
+        });
+        say(mode === 'edit' ? 'Правка: двойной клик по тексту' : 'Просмотр: страница живая');
       }
 
       frame.addEventListener('load', () => {
         const doc = d();
         const m = main();
-        if (!doc || !m) {
-          say('На этой странице нет блока main');
-          return;
-        }
+        if (!doc || !m) { say('На странице нет блока main'); return; }
         const style = doc.createElement('style');
         style.textContent = `
-          .edx-live *:hover { outline: 1px dashed rgba(184,138,74,.55); outline-offset: 2px; }
-          .edx-live a, .edx-live button { cursor: text; }
-          .edx-live main:focus { outline: none; }
+          .edx-live main *:hover { outline: 1px dashed rgba(184,138,74,.5); outline-offset: 2px; }
+          .edx-live [contenteditable="true"] { outline: 2px solid #B88A4A !important; background: rgba(184,138,74,.06); }
         `;
         doc.head.appendChild(style);
 
         m.addEventListener('input', markDirty);
-        doc.addEventListener('selectionchange', () => {
-          const sel = doc.getSelection();
-          if (sel && sel.rangeCount && m.contains(sel.anchorNode)) {
-            range = sel.getRangeAt(0).cloneRange();
-            const path: string[] = [];
-            let n: Node | null = sel.anchorNode;
-            while (n && n !== m) {
-              if (n.nodeType === 1) path.unshift((n as HTMLElement).tagName.toLowerCase());
-              n = n.parentNode;
-            }
-            crumb.innerHTML = '<b>main</b> ' + path.map((t) => '› ' + t).join(' ');
-          }
+
+        doc.addEventListener('mousedown', (e) => {
+          if (mode !== 'edit') return;
+          if (activeEl && !activeEl.contains(e.target as Node)) stopEdit();
         });
+
+        doc.addEventListener('dblclick', (e) => {
+          if (mode !== 'edit') return;
+          window.clearTimeout(navTimer);
+          let el = (e.target as HTMLElement).closest(
+            'h1,h2,h3,h4,h5,p,li,span,a,strong,em,blockquote,figcaption,td,th,div'
+          ) as HTMLElement | null;
+          if (!el || el === m) el = e.target as HTMLElement;
+          if (!el || !el.textContent || !el.textContent.trim()) el = el?.parentElement ?? null;
+          if (!el) return;
+          e.preventDefault();
+          startEdit(el, e.clientX, e.clientY);
+        });
+
         doc.addEventListener('click', (e) => {
           if (mode !== 'edit') return;
-          const a = (e.target as HTMLElement)?.closest?.('a');
-          if (a) e.preventDefault();
+          const a = (e.target as HTMLElement)?.closest?.('a') as HTMLAnchorElement | null;
+          if (!a) return;
+          e.preventDefault();
+          const href = a.getAttribute('href');
+          if (!href || href.startsWith('#') || href.startsWith('tel:') || href.startsWith('mailto:')) return;
+          window.clearTimeout(navTimer);
+          navTimer = window.setTimeout(() => { frame.contentWindow!.location.href = href; }, 260);
         });
+
+        doc.addEventListener('selectionchange', () => {
+          const sel = doc.getSelection();
+          if (sel && sel.rangeCount) range = sel.getRangeAt(0).cloneRange();
+        });
+
         doc.addEventListener('keydown', (e) => {
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-            e.preventDefault();
-            save();
-          }
-          if (e.key === 'Escape') {
-            doc.getSelection()?.removeAllRanges();
-            crumb.innerHTML = '<b>—</b> элемент не выбран';
-          }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+          if (e.key === 'Escape') { stopEdit(); doc.getSelection()?.removeAllRanges(); }
         });
 
         applyMode();
@@ -264,21 +303,17 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
       }
 
       function exec(cmd: string, val?: string) {
-        if (mode !== 'edit') applyMode();
         focusFrame();
         d()?.execCommand(cmd, false, val ?? null);
         markDirty();
       }
 
       document.querySelectorAll('[data-cmd]').forEach((b) =>
-        b.addEventListener('click', () => exec((b as HTMLElement).dataset.cmd!))
-      );
+        b.addEventListener('click', () => exec((b as HTMLElement).dataset.cmd!)));
       document.querySelectorAll('[data-block]').forEach((b) =>
-        b.addEventListener('click', () => exec('formatBlock', '<' + (b as HTMLElement).dataset.block + '>'))
-      );
+        b.addEventListener('click', () => exec('formatBlock', '<' + (b as HTMLElement).dataset.block + '>')));
       document.querySelectorAll('[data-clear]').forEach((b) =>
-        b.addEventListener('click', () => { exec('removeFormat'); exec('formatBlock', '<p>'); })
-      );
+        b.addEventListener('click', () => { exec('removeFormat'); exec('formatBlock', '<p>'); }));
       document.getElementById('fg')?.addEventListener('input', (e) => exec('foreColor', (e.target as HTMLInputElement).value));
       document.getElementById('bg')?.addEventListener('input', (e) => exec('hiliteColor', (e.target as HTMLInputElement).value));
 
@@ -286,24 +321,24 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
         b.addEventListener('click', () => {
           const url = prompt('Адрес ссылки:', 'https://');
           if (url) exec('createLink', url);
-        })
-      );
+        }));
 
       document.querySelectorAll('[data-mode]').forEach((b) =>
-        b.addEventListener('click', () => {
-          mode = (b as HTMLElement).dataset.mode as 'edit' | 'preview';
-          applyMode();
-        })
-      );
+        b.addEventListener('click', () => { mode = (b as HTMLElement).dataset.mode as 'edit' | 'preview'; applyMode(); }));
 
       document.querySelectorAll('[data-w]').forEach((b) =>
         b.addEventListener('click', () => {
-          frame.style.width = (b as HTMLElement).dataset.w + (b as HTMLElement).dataset.w === '100%' ? '100%' : 'px';
-          frame.style.width = (b as HTMLElement).dataset.w === '100%' ? '100%' : (b as HTMLElement).dataset.w + 'px';
+          const w = (b as HTMLElement).dataset.w!;
+          frame.style.width = w === '100%' ? '100%' : w + 'px';
           document.querySelectorAll('[data-w]').forEach((x) => x.classList.remove('is-on'));
           b.classList.add('is-on');
-        })
-      );
+        }));
+
+      document.getElementById('back')?.addEventListener('click', () => frame.contentWindow?.history.back());
+
+      function insertImage(url: string) {
+        exec('insertHTML', '<img src="' + url + '" alt="" style="max-width:100%;height:auto;border-radius:12px;margin:16px 0;display:block" />');
+      }
 
       async function openLibrary() {
         modal.hidden = false;
@@ -314,20 +349,11 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
         grid.innerHTML = '';
         [...data.uploads, ...data.files].forEach((it: any) => {
           const img = document.createElement('img');
-          img.src = it.url;
-          img.title = it.name;
-          img.addEventListener('click', () => {
-            insertImage(it.url);
-            modal.hidden = true;
-          });
+          img.src = it.url; img.title = it.name;
+          img.addEventListener('click', () => { insertImage(it.url); modal.hidden = true; });
           grid.appendChild(img);
         });
       }
-
-      function insertImage(url: string) {
-        exec('insertHTML', '<img src="' + url + '" alt="" style="max-width:100%;height:auto;border-radius:12px;margin:16px 0;display:block" />');
-      }
-
       document.querySelectorAll('[data-img]').forEach((b) => b.addEventListener('click', openLibrary));
       document.getElementById('m-close')?.addEventListener('click', () => { modal.hidden = true; });
 
@@ -340,45 +366,37 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
           fr.readAsDataURL(file);
         });
         const res = await fetch('/api/admin/upload', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: file.name, mime: file.type, b64 })
         });
         if (!res.ok) { alert('Не загрузилось: ' + (await res.text())); return; }
         const { url } = await res.json();
-        insertImage(url);
-        modal.hidden = true;
+        insertImage(url); modal.hidden = true;
       });
 
       async function save() {
         const m = main();
         if (!m || !slug) return;
-        m.removeAttribute('contenteditable');
+        const editing = activeEl;
+        if (editing) editing.removeAttribute('contenteditable');
         const html = m.outerHTML;
+        if (editing) editing.setAttribute('contenteditable', 'true');
         const res = await fetch('/api/admin/save-page', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ slug, html })
         });
-        if (res.ok) {
-          dirty = false;
-          say('Сохранено в ' + new Date().toLocaleTimeString('ru-RU'));
-          applyMode();
-        } else {
-          say('Ошибка сохранения', true);
-        }
+        if (res.ok) { dirty = false; say('Сохранено в ' + new Date().toLocaleTimeString('ru-RU')); }
+        else say('Ошибка сохранения', true);
       }
-
       document.getElementById('save')?.addEventListener('click', save);
 
       document.getElementById('reset')?.addEventListener('click', async () => {
         if (!slug || !confirm('Вернуть исходную вёрстку страницы? Все правки пропадут.')) return;
         const res = await fetch('/api/admin/save-page', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ slug, reset: true })
         });
-        if (res.ok) { dirty = false; frame.src = frame.src; }
+        if (res.ok) { dirty = false; stopEdit(); frame.src = frame.src; }
       });
 
       document.getElementById('exit')?.addEventListener('click', (e) => {
@@ -390,8 +408,7 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
         const s = (document.getElementById('np-slug') as HTMLInputElement).value.trim();
         if (!title || !s) { alert('Нужны название и адрес'); return; }
         const res = await fetch('/api/admin/new-page', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ title, slug: s })
         });
         if (!res.ok) { alert(await res.text()); return; }
@@ -399,12 +416,9 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
       });
 
       document.querySelectorAll('.edx__item').forEach((el) =>
-        el.addEventListener('click', () => loadPage((el as HTMLElement).dataset.slug!, (el as HTMLElement).dataset.url!))
-      );
+        el.addEventListener('click', () => loadPage((el as HTMLElement).dataset.slug!, (el as HTMLElement).dataset.url!)));
 
-      window.addEventListener('beforeunload', (e) => {
-        if (dirty) e.preventDefault();
-      });
+      window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
     </script>
   </body>
 </html>
