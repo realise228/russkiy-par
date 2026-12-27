@@ -379,6 +379,8 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
         if (!m || !slug) return;
         const editing = activeEl;
         if (editing) editing.removeAttribute('contenteditable');
+        m.removeAttribute('contenteditable');
+        m.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
         const html = m.outerHTML;
         if (editing) editing.setAttribute('contenteditable', 'true');
         const res = await fetch('/api/admin/save-page', {
