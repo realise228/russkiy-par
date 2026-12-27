@@ -275,7 +275,7 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
           const href = a.getAttribute('href');
           if (!href || href.startsWith('#') || href.startsWith('tel:') || href.startsWith('mailto:')) return;
           window.clearTimeout(navTimer);
-          navTimer = window.setTimeout(() => { frame.contentWindow!.location.href = href; }, 260);
+          navTimer = window.setTimeout(() => { if (href.startsWith('http')) window.open(href, '_blank'); else frame.contentWindow!.location.href = href; }, 260);
         });
 
         doc.addEventListener('selectionchange', () => {

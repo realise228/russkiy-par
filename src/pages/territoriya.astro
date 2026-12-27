@@ -24,7 +24,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
         <a href="/otel" class="header__link">Отель</a>
         <a href="/afisha" class="header__link">Афиша</a>
         <a href="/territoriya" class="header__link header__link--active">На территории</a>
-        <a href="#" class="header__link">Домики у воды</a>
+        <a href="/territoriya" class="header__link">Домики у воды</a>
         <a href="/kontakty" class="header__link">Контакты</a>
       </nav>
 
@@ -65,7 +65,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
 
             <div class="format-card__footer">
               <span class="format-card__price">Аренда — от 2 500 ₽</span>
-              <a href="#" class="format-card__link">Подробнее →</a>
+              <a href="/bron" class="format-card__link">Подробнее →</a>
             </div>
           </div>
         </article>
@@ -81,7 +81,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
 
             <div class="format-card__footer">
               <span class="format-card__price">Минимальный заказ — 4 часа</span>
-              <a href="#" class="format-card__link">Подробнее →</a>
+              <a href="/bron" class="format-card__link">Подробнее →</a>
             </div>
           </div>
         </article>
@@ -97,7 +97,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
 
             <div class="format-card__footer">
               <span class="format-card__price">Аренда — 400 ₽</span>
-              <a href="#" class="format-card__link">Подробнее →</a>
+              <a href="/bron" class="format-card__link">Подробнее →</a>
             </div>
           </div>
         </article>
@@ -123,7 +123,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
               <h3 class="kitchen-card__title">МАНГАЛЬЩИК</h3>
               <p class="kitchen-card__subtitle">Мясо на 5-й свежести</p>
               <p class="kitchen-card__desc">Приготовим шашлык, овощи гриль и другие блюда на мангале — свежие и горячие</p>
-              <a href="#" class="kitchen-card__link">Подробнее →</a>
+              <a href="/bron" class="kitchen-card__link">Подробнее →</a>
             </div>
           </div>
 
@@ -135,7 +135,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
               <h3 class="kitchen-card__title">ПОВАР</h3>
               <p class="kitchen-card__subtitle">Повар и команда под ваш запрос</p>
               <p class="kitchen-card__desc">Приготовим блюда под ключ и под ваш запрос — от простых до изысканных.</p>
-              <a href="#" class="kitchen-card__link">Подробнее →</a>
+              <a href="/bron" class="kitchen-card__link">Подробнее →</a>
             </div>
           </div>
 
@@ -147,7 +147,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
               <h3 class="kitchen-card__title">ОФОРМЛЕНИЕ СТОЛА</h3>
               <p class="kitchen-card__subtitle">Сервировка и оформление</p>
               <p class="kitchen-card__desc">Подготовим красивую сервировку, посуду и декор для праздничного стола и атмосферы</p>
-              <a href="#" class="kitchen-card__link">Подробнее →</a>
+              <a href="/bron" class="kitchen-card__link">Подробнее →</a>
             </div>
           </div>
 
@@ -159,7 +159,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
               <h3 class="kitchen-card__title">ЗАКУПКА ПРОДУКТОВ</h3>
               <p class="kitchen-card__subtitle">Мы все организуем — по вашему списку</p>
               <p class="kitchen-card__desc">Можем закупить продукты, упаковать, привезти и разложить все на месте</p>
-              <a href="#" class="kitchen-card__link">Подробнее →</a>
+              <a href="/bron" class="kitchen-card__link">Подробнее →</a>
             </div>
           </div>
 
@@ -200,20 +200,20 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
           <ul class="footer__list">
             <li><a href="/bani" class="footer__link">Бани</a></li>
             <li><a href="/otel" class="footer__link">Отель</a></li>
-            <li><a href="#" class="footer__link">Домики у воды</a></li>
-            <li><a href="#" class="footer__link">Беседки</a></li>
-            <li><a href="#" class="footer__link">Купол-гриль</a></li>
+            <li><a href="/territoriya" class="footer__link">Домики у воды</a></li>
+            <li><a href="/territoriya" class="footer__link">Беседки</a></li>
+            <li><a href="/territoriya" class="footer__link">Купол-гриль</a></li>
           </ul>
         </div>
 
         <div class="footer__col">
           <h4 class="footer__col-title">Полезное</h4>
           <ul class="footer__list">
-            <li><a href="#" class="footer__link">Банное меню</a></li>
-            <li><a href="#" class="footer__link">Услуги кухни</a></li>
-            <li><a href="#" class="footer__link">Романтическое оформление</a></li>
-            <li><a href="#" class="footer__link">Акции</a></li>
-            <li><a href="#" class="footer__link">Бронирование</a></li>
+            <li><a href="/bani" class="footer__link">Банное меню</a></li>
+            <li><a href="/territoriya" class="footer__link">Услуги кухни</a></li>
+            <li><a href="/otel" class="footer__link">Романтическое оформление</a></li>
+            <li><a href="/afisha" class="footer__link">Акции</a></li>
+            <li><a href="/bron" class="footer__link">Бронирование</a></li>
           </ul>
         </div>
 
@@ -221,8 +221,8 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
           <h4 class="footer__col-title">Контакты</h4>
           <ul class="footer__list">
             <li><a href="tel:+79611504050" class="footer__link footer__phone">+7 (961) 150-40-50</a></li>
-            <li><a href="#" class="footer__link">Как добраться</a></li>
-            <li><a href="#" class="footer__link">Карта</a></li>
+            <li><a href="https://yandex.ru/maps/?text=Тула+Ясногорская+20" class="footer__link">Как добраться</a></li>
+            <li><a href="/kontakty" class="footer__link">Карта</a></li>
           </ul>
         </div>
       </div>

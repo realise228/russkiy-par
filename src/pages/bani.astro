@@ -22,7 +22,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
       <a href="/otel" class="header__link">Отель</a>
       <a href="/afisha" class="header__link">Афиша</a>
       <a href="/territoriya" class="header__link">На территории</a>
-      <a href="#" class="header__link">Домики у воды</a>
+      <a href="/territoriya" class="header__link">Домики у воды</a>
       <a href="/kontakty" class="header__link">Контакты</a>
     </nav>
     <button class="header__burger" type="button" aria-label="Открыть меню" aria-expanded="false">
@@ -103,7 +103,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
             <h3 class="extra-card__title">Банный чай</h3>
             <p class="extra-card__desc">Тёплый вечер, свежий воздух и отдых под открытым небом</p>
             <p class="extra-card__meta">3–4 человека • от 700 ₽</p>
-            <a href="#" class="extra-card__btn">Подробнее</a>
+            <a href="/bron" class="extra-card__btn">Подробнее</a>
           </div>
         </article>
         <article class="extra-card">
@@ -112,7 +112,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
             <h3 class="extra-card__title">Пар-мастер</h3>
             <p class="extra-card__desc">Профессиональное парение в настоящей банной ритуал</p>
             <p class="extra-card__meta">Индивидуальная программа по запросу</p>
-            <a href="#" class="extra-card__btn">Подробнее</a>
+            <a href="/bron" class="extra-card__btn">Подробнее</a>
           </div>
         </article>
         <article class="extra-card">
@@ -121,7 +121,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
             <h3 class="extra-card__title">SPA</h3>
             <p class="extra-card__desc">Расслабление, забота о теле и время только для себя</p>
             <p class="extra-card__meta">3–4 человека • от 7 000 ₽</p>
-            <a href="#" class="extra-card__btn">Подробнее</a>
+            <a href="/bron" class="extra-card__btn">Подробнее</a>
           </div>
         </article>
         <article class="extra-card">
@@ -130,7 +130,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
             <h3 class="extra-card__title">Серебряная парная</h3>
             <p class="extra-card__desc">Особая атмосфера парной, наполненной ионами серебра</p>
             <p class="extra-card__meta">Щепа по запросу</p>
-            <a href="#" class="extra-card__btn">Подробнее</a>
+            <a href="/bron" class="extra-card__btn">Подробнее</a>
           </div>
         </article>
         <article class="extra-card">
@@ -139,7 +139,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
             <h3 class="extra-card__title">Травяной запарник</h3>
             <p class="extra-card__desc">Аромат алтайских трав и особенное удовольствие от пара</p>
             <p class="extra-card__meta">Цена по запросу</p>
-            <a href="#" class="extra-card__btn">Подробнее</a>
+            <a href="/bron" class="extra-card__btn">Подробнее</a>
           </div>
         </article>
         <article class="extra-card">
@@ -148,7 +148,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
             <h3 class="extra-card__title">Романтический пакет</h3>
             <p class="extra-card__desc">Особенная атмосфера для двоих и приятные детали вашего вечера</p>
             <p class="extra-card__meta">от 3 000 ₽</p>
-            <a href="#" class="extra-card__btn">Подробнее</a>
+            <a href="/bron" class="extra-card__btn">Подробнее</a>
           </div>
         </article>
       </div>
@@ -179,26 +179,26 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
         <ul class="footer__list">
           <li><a href="/bani" class="footer__link">Бани</a></li>
           <li><a href="/otel" class="footer__link">Отель</a></li>
-          <li><a href="#" class="footer__link">Домики у воды</a></li>
-          <li><a href="#" class="footer__link">Беседки</a></li>
-          <li><a href="#" class="footer__link">Купол-гриль</a></li>
+          <li><a href="/territoriya" class="footer__link">Домики у воды</a></li>
+          <li><a href="/territoriya" class="footer__link">Беседки</a></li>
+          <li><a href="/territoriya" class="footer__link">Купол-гриль</a></li>
         </ul>
       </div>
       <div class="footer__col">
         <h4 class="footer__col-title">Полезное</h4>
         <ul class="footer__list">
-          <li><a href="#" class="footer__link">Банное меню</a></li>
-          <li><a href="#" class="footer__link">Услуги кухни</a></li>
-          <li><a href="#" class="footer__link">Романтическое оформление</a></li>
-          <li><a href="#" class="footer__link">Акции</a></li>
-          <li><a href="#" class="footer__link">Бронирование</a></li>
+          <li><a href="/bani" class="footer__link">Банное меню</a></li>
+          <li><a href="/territoriya" class="footer__link">Услуги кухни</a></li>
+          <li><a href="/otel" class="footer__link">Романтическое оформление</a></li>
+          <li><a href="/afisha" class="footer__link">Акции</a></li>
+          <li><a href="/bron" class="footer__link">Бронирование</a></li>
         </ul>
       </div>
       <div class="footer__col">
         <h4 class="footer__col-title">Контакты</h4>
         <ul class="footer__list">
           <li><a href="tel:+79611504050" class="footer__link footer__phone">+7 (961) 150-40-50</a></li>
-          <li><a href="#" class="footer__link">Как добраться</a></li>
+          <li><a href="https://yandex.ru/maps/?text=Тула+Ясногорская+20" class="footer__link">Как добраться</a></li>
           <li><a href="/kontakty" class="footer__link">Карта</a></li>
         </ul>
       </div>

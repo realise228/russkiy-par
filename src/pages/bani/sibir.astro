@@ -21,7 +21,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
         <a href="/otel" class="header__link">Отель</a>
         <a href="/afisha" class="header__link">Афиша</a>
         <a href="/territoriya" class="header__link">На территории</a>
-        <a href="#" class="header__link">Домики у воды</a>
+        <a href="/territoriya" class="header__link">Домики у воды</a>
         <a href="/kontakty" class="header__link">Контакты</a>
       </nav>
       <a href="tel:+79611504050" class="header__phone">+7 (961) 150-40-50</a>
@@ -60,8 +60,8 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
       </ul>
 
       <div class="bath-hero__actions">
-        <a href="#" class="bath-hero__btn bath-hero__btn--gold">Забронировать</a>
-        <a href="#" class="bath-hero__btn bath-hero__btn--outline">Смотреть фото</a>
+        <a href="/bron" class="bath-hero__btn bath-hero__btn--gold">Забронировать</a>
+        <a href="/bani" class="bath-hero__btn bath-hero__btn--outline">Смотреть фото</a>
       </div>
     </div>
 
@@ -289,28 +289,28 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
           <h4 class="footer__col-title">Отдых</h4>
           <ul class="footer__list">
             <li><a href="/bani" class="footer__link">Бани</a></li>
-            <li><a href="#" class="footer__link">Отель</a></li>
-            <li><a href="#" class="footer__link">Домики у воды</a></li>
-            <li><a href="#" class="footer__link">Беседки</a></li>
-            <li><a href="#" class="footer__link">Купол-гриль</a></li>
+            <li><a href="/otel" class="footer__link">Отель</a></li>
+            <li><a href="/territoriya" class="footer__link">Домики у воды</a></li>
+            <li><a href="/territoriya" class="footer__link">Беседки</a></li>
+            <li><a href="/territoriya" class="footer__link">Купол-гриль</a></li>
           </ul>
         </div>
         <div class="footer__col">
           <h4 class="footer__col-title">Полезное</h4>
           <ul class="footer__list">
-            <li><a href="#" class="footer__link">Банное меню</a></li>
-            <li><a href="#" class="footer__link">Услуги кухни</a></li>
-            <li><a href="#" class="footer__link">Романтическое оформление</a></li>
-            <li><a href="#" class="footer__link">Акции</a></li>
-            <li><a href="#" class="footer__link">Бронирование</a></li>
+            <li><a href="/bani" class="footer__link">Банное меню</a></li>
+            <li><a href="/territoriya" class="footer__link">Услуги кухни</a></li>
+            <li><a href="/otel" class="footer__link">Романтическое оформление</a></li>
+            <li><a href="/afisha" class="footer__link">Акции</a></li>
+            <li><a href="/bron" class="footer__link">Бронирование</a></li>
           </ul>
         </div>
         <div class="footer__col">
           <h4 class="footer__col-title">Контакты</h4>
           <ul class="footer__list">
             <li><a href="tel:+79611504050" class="footer__link footer__phone">+7 (961) 150-40-50</a></li>
-            <li><a href="#" class="footer__link">Как добраться</a></li>
-            <li><a href="#" class="footer__link">Карта</a></li>
+            <li><a href="https://yandex.ru/maps/?text=Тула+Ясногорская+20" class="footer__link">Как добраться</a></li>
+            <li><a href="/kontakty" class="footer__link">Карта</a></li>
           </ul>
         </div>
       </div>
