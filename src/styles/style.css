@@ -2449,3 +2449,9 @@ h1,h2,h3,h4{letter-spacing:.005em}
 
 /* правка: без тени у фото в шапке каталога */
 .baths-hero__image{box-shadow:none}
+
+/* хиро: удлинённый заголовок в две строки */
+.hero__title { font-size: clamp(28px, 4.2vw, 66px); line-height: 1.06; letter-spacing: 0; }
+
+/* хиро: удлинённый заголовок в две строки */
+.hero__title { font-size: clamp(28px, 4.2vw, 66px); line-height: 1.06; letter-spacing: 0; }
