@@ -34,6 +34,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
     <a href="tel:+79611504050" class="header__phone">+7 (961) 150-40-50</a>
   </div>
 </header>
+{html ? <Fragment set:html={html} /> : (<main class="page-main">
 
 <section class="hero">
   <div class="hero__overlay"></div>
@@ -412,6 +413,7 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
   </div>
 </footer>
 
+</main>)}
 <script is:inline>
   document.querySelectorAll('.header__burger').forEach(btn => {
     btn.addEventListener('click', () => {
