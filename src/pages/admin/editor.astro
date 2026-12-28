@@ -167,6 +167,7 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
       let dirty = false;
       let range: Range | null = null;
       let activeEl: HTMLElement | null = null;
+      let activeImg: HTMLImageElement | null = null;
       let navTimer = 0;
 
       const d = () => frame.contentDocument;
@@ -180,7 +181,7 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
 
       function loadPage(s: string, url: string) {
         if (dirty && !confirm('Несохранённые правки потеряются. Продолжить?')) return;
-        slug = s; dirty = false; range = null; activeEl = null;
+        slug = s; dirty = false; range = null; activeEl = null; activeImg = null;
         document.querySelectorAll('.edx__item').forEach((el) =>
           el.classList.toggle('is-on', (el as HTMLElement).dataset.slug === s));
         empty.style.display = 'none';
@@ -226,7 +227,7 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
         const doc = d();
         const m = main();
         if (!doc || !m) return;
-        if (mode === 'preview') stopEdit();
+        if (mode === 'preview') { stopEdit(); clearImg(); }
         doc.body.classList.toggle('edx-live', mode === 'edit');
         document.querySelectorAll('[data-mode]').forEach((b) =>
           b.classList.toggle('is-on', (b as HTMLElement).dataset.mode === mode));
@@ -251,11 +252,13 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
 
         doc.addEventListener('mousedown', (e) => {
           if (mode !== 'edit') return;
+          if ((e.target as HTMLElement).tagName !== 'IMG') clearImg();
           if (activeEl && !activeEl.contains(e.target as Node)) stopEdit();
         });
 
         doc.addEventListener('dblclick', (e) => {
           if (mode !== 'edit') return;
+          if ((e.target as HTMLElement).tagName === 'IMG') return;
           window.clearTimeout(navTimer);
           let el = (e.target as HTMLElement).closest(
             'h1,h2,h3,h4,h5,p,li,span,a,strong,em,blockquote,figcaption,td,th,div'
@@ -269,6 +272,8 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
 
         doc.addEventListener('click', (e) => {
           if (mode !== 'edit') return;
+          const img = (e.target as HTMLElement)?.closest?.('img') as HTMLImageElement | null;
+          if (img) { e.preventDefault(); selectImg(img); return; }
           const a = (e.target as HTMLElement)?.closest?.('a') as HTMLAnchorElement | null;
           if (!a) return;
           e.preventDefault();
@@ -285,7 +290,8 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
 
         doc.addEventListener('keydown', (e) => {
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
-          if (e.key === 'Escape') { stopEdit(); doc.getSelection()?.removeAllRanges(); }
+          if (e.key === 'Escape') { clearImg(); stopEdit(); doc.getSelection()?.removeAllRanges(); }
+          if ((e.key === 'Delete' || e.key === 'Backspace') && activeImg) { e.preventDefault(); activeImg.remove(); clearImg(); markDirty(); }
         });
 
         applyMode();
@@ -302,8 +308,40 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
         }
       }
 
+      function expandToWord() {
+        if (!range || !range.collapsed) return;
+        const node = range.startContainer;
+        if (node.nodeType !== 3) return;
+        const text = node.textContent ?? '';
+        let a = range.startOffset;
+        let b = a;
+        while (a > 0 && /\S/.test(text[a - 1])) a--;
+        while (b < text.length && /\S/.test(text[b])) b++;
+        const r = d()!.createRange();
+        r.setStart(node, a);
+        r.setEnd(node, b);
+        range = r;
+        const sel = frame.contentWindow!.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(r);
+      }
+
+      function selectImg(img: HTMLImageElement) {
+        clearImg();
+        activeImg = img;
+        img.style.outline = '3px solid #B88A4A';
+        img.style.outlineOffset = '2px';
+        say('Картинка выбрана: 🖼 заменит её, Delete удалит');
+      }
+
+      function clearImg() {
+        if (activeImg) { activeImg.style.outline = ''; activeImg.style.outlineOffset = ''; }
+        activeImg = null;
+      }
+
       function exec(cmd: string, val?: string) {
         focusFrame();
+        if (['foreColor', 'hiliteColor', 'bold', 'italic', 'underline'].includes(cmd)) expandToWord();
         d()?.execCommand(cmd, false, val ?? null);
         markDirty();
       }
@@ -337,6 +375,13 @@ const pages = [...EDITABLE_PAGES, ...custom.map((c) => ({ slug: c.slug, title: c
       document.getElementById('back')?.addEventListener('click', () => frame.contentWindow?.history.back());
 
       function insertImage(url: string) {
+        if (activeImg) {
+          activeImg.src = url;
+          activeImg.removeAttribute('srcset');
+          markDirty();
+          say('Картинка заменена');
+          return;
+        }
         exec('insertHTML', '<img src="' + url + '" alt="" style="max-width:100%;height:auto;border-radius:12px;margin:16px 0;display:block" />');
       }
 
