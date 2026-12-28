@@ -24,7 +24,6 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
         <a href="/otel" class="header__link">Отель</a>
         <a href="/afisha" class="header__link">Афиша</a>
         <a href="/territoriya" class="header__link header__link--active">На территории</a>
-        <a href="/territoriya" class="header__link">Домики у воды</a>
         <a href="/kontakty" class="header__link">Контакты</a>
       </nav>
 
@@ -200,7 +199,6 @@ const html = (await db.prepare('SELECT html FROM page_html WHERE slug = ?').get(
           <ul class="footer__list">
             <li><a href="/bani" class="footer__link">Бани</a></li>
             <li><a href="/otel" class="footer__link">Отель</a></li>
-            <li><a href="/territoriya" class="footer__link">Домики у воды</a></li>
             <li><a href="/territoriya" class="footer__link">Беседки</a></li>
             <li><a href="/territoriya" class="footer__link">Купол-гриль</a></li>
           </ul>
